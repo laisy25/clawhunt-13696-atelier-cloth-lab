@@ -34,14 +34,14 @@
   - View：Shaded / Strain / Wire。Strain 用 0–20% 的色带并显示图例；Wire 只画仍生效的结构边；切口/撕裂处的 quad 不能继续画。
   - Pointer：Grab / Cut / Pin。Grab 在按下时选中一片质点，拖动期间**一直抓着这一片**（指针拉远也不能脱手），固定夹点不动；Cut 沿拖动路径剪断局部约束；Pin 点击质点切换夹持。三种模式要有明确的光标/提示。
   - Pause / Gust / Reset 按钮；Reset 用当前参数回到 t=0，Gust 在暂停时触发要恢复播放。
-- 所有控件支持键盘操作；Space 暂停、R 重置、G 触发 Gust、1–3 切换视图、M 切换材质。滑块要能用方向键。
+- 所有控件支持键盘操作；Space 暂停、R 重置、G 触发 Gust、1–3 切换视图、M 切换材质。滑块要能用方向键。画布要能通过 Tab 聚焦；方向键移动键盘指针，Enter 执行当前 Pointer 模式的动作（Grab 时进入/退出抓取，Cut 时在指针处剪断，Pin 时切换夹持），Esc 释放抓取；全局快捷键不得吞掉聚焦按钮的 Space/Enter 激活。
 - 性能：桌面 Chrome 在 28×28 网格下要能稳定交互；不要用 WebGL 库或外部 CDN。
 
 ## 第三轮：可观测与可复现
 
 - 舞台 HUD 显示 FPS、模拟时间、顶点数、8 位十六进制状态 hash（对位置按 1e-6 m 量化后做 FNV-1a 即可，算法可自选但需稳定）。
 - 面板实时显示：Active edges、Pins、Torn / cut、Kinetic energy（mJ）、Mean strain、Peak strain（%）；运行中约每 0.2 s 更新，暂停时冻结。应变统计只算仍生效的结构边。
-- **URL 参数**：`scene`、`material`、`wind`、`gravity`、`damping`、`bend`、`view`、`mode`、`seed`、`t`、`paused`。`t` 是启动时快进的模拟秒数（上限 12 s），`paused=1` 时快进后定格；同一 URL 两次加载必须得到相同的 hash 和读数。改控件后用 `history.replaceState` 把当前状态写回 URL（12 s 内的快照可精确复现；更晚的时刻不复现）。
+- **URL 参数**：`scene`、`material`、`wind`、`gravity`、`damping`、`bend`、`view`、`mode`、`seed`、`t`、`paused`。`t` 是启动时快进的模拟秒数（上限 12 s），`paused=1` 时快进后定格；同一 URL 两次加载必须得到相同的 hash 和读数。改控件或交互（含 pin、cut）后用 `history.replaceState` 把当前状态写回 URL；可在查询串或 fragment 中携带 `state` 等序列化参数，使 12 s 内的当前快照在 reload 后得到相同的 hash 与读数（更晚的时刻不复现）。
 - 非法 URL 参数要夹紧或忽略并给出可感知的提示，不能白屏。`prefers-reduced-motion: reduce` 且没有显式 `paused` 时，默认暂停。
 - 物理的确定性优先于画面帧率：渲染帧率变化不得改变固定步进结果；每帧最多补 4 个固定步，避免卡顿后追帧。
 

@@ -1,7 +1,7 @@
 # 验证报告（Verification Report）
 
 **项目**：Atelier Cloth Lab（B1 Visual Coding · 物理与工程仿真 · 布料模拟 · 专家）  
-**版本**：2026-12-25 最终候选  
+**版本**：2026-12-28 最终交付候选  
 **环境**：Windows；Node v24.14.0；Chrome（本机稳定版，headless/CDP）；无网络访问需求。  
 **性质**：交付方自测。不是第三方认证；视觉项是自评。
 
@@ -9,17 +9,17 @@
 
 ```bash
 cd reference
-npm test          # Node test runner, 30 tests
+npm test          # Node test runner, 33 tests
 npm run verify    # 17 checks -> evidence/verify-results.json
-npm run e2e       # 17 checks -> evidence/e2e-results.json + ../docs/screenshots
+npm run e2e       # 24 checks -> evidence/e2e-results.json + ../docs/screenshots
 npm start         # http://127.0.0.1:4173/
 ```
 
 | 套件 | 结果 | 覆盖 |
 |---|---|---|
-| `npm test` | **30 / 30 pass**（约 18 s） | 5 个 config/输入同步；17 个 solver；8 个静态/可访问性/题包树 |
+| `npm test` | **33 / 33 pass**（约 19 s） | 5 个 config/输入同步；17 个 solver；3 个 snapshot 编解码；8 个静态/可访问性/题包树 |
 | `npm run verify` | **17 / 17 pass** | Q1–Q14 + EX1（Q11 三场景各一条） |
-| `npm run e2e` | **17 / 17 pass** | 布局、URL、视图、场景、移动端、控件、Grab/Cut/Pin、无错误/无远程请求 |
+| `npm run e2e` | **24 / 24 pass** | 布局、URL、视图、场景、移动端、控件、Grab/Cut/Pin、键盘按钮/画布、精确状态快照、无错误/无远程请求 |
 | `npm start` | HTTP 200，`index.html` | 零依赖静态服务，仅监听 127.0.0.1 |
 
 `npm run verify` 的完整 JSON 在 `reference/evidence/verify-results.json`；e2e 在 `reference/evidence/e2e-results.json`（另见 `docs/e2e-results.json`）。任何 verify 失败会使进程以非 0 退出。
@@ -67,6 +67,13 @@ npm start         # http://127.0.0.1:4173/
 | E15 | 真实鼠标在 Cut 模式横划：cut 0→42，继续运行有限 | 通过 |
 | E16 | Pin 模式点击自由质点：夹点 3→4 | 通过 |
 | E17 | 整个运行过程：无运行时错误、无远程请求 | 通过 |
+| E18 | 聚焦 Reset 按 Space：时间归零、保持暂停；全局 Space 未抢占按钮 | 通过 |
+| E19 | 聚焦 Gust 按 Space：触发 Gust、恢复播放、timer > 0 | 通过 |
+| E20 | 焦点在 canvas：Enter 执行 Pin 与 Cut（夹点/剪切计数增加） | 通过 |
+| E21 | 焦点在 canvas：Enter 进入键盘 Grab，方向键移动，Enter 释放 | 通过 |
+| E22 | 暂停时切 Denim，捕获 `#state=` URL 并重载：hash/time/active/pins/应变/KE 逐项一致 | 通过 |
+| E23 | 风调到 12，捕获并重载 URL：同样逐项一致 | 通过 |
+| E24 | 键盘 Pin+Cut 后捕获并重载 URL：pins/cut/active/hash 一致 | 通过 |
 
 ## 4. 截图与 DOM 证据
 
@@ -88,8 +95,10 @@ npm start         # http://127.0.0.1:4173/
 3. **剪切顺应性为 0 使布面内过刚**：Grab 拖动几乎无响应；将 `shearCompliance`（丝 0.8、丹宁 0.30 m/N）纳入面料表后，抓取位移可达 ~0.1–0.2 m，且默认褶皱更自然。
 4. **URL 校验把缺省数值填成全局默认**：Banner/Stress 曾错误显示 Drape 的 wind/damping/flex；改为缺省不填、由场景预设决定，并加 config 单测。
 5. **Grab 每帧按指针半径重选会滑脱**：改为按下时固定质点集 + 阻尼弹簧（`setGrab`），e2e 用真实鼠标验证。
+6. **修改控件后 URL 只保留参数与 `t`，不能还原当前状态**：新增 `src/snapshot.js`，把完整状态（Float64 位置/速度、active、pins、time、gust timer、torn/cut）编码为 `#state=<base64url>` 并写入 fragment（不发送给服务器）；reload 时优先还原，`?t=` 仍保留从零重放语义。Node snapshot 测试与 e2e E22–E24 覆盖材质/风/pin/cut 后 reload 的 hash 与读数逐项一致。
+7. **键盘 Space 被全局快捷键抢占，canvas 无法用键盘操作 Pointer 模式**：全局 keydown 跳过按钮/链接/可编辑元素；canvas 增加 `tabindex="0"`、键盘指针与帮助，方向键移动、Enter 执行 Grab/Cut/Pin、Esc 释放，聚焦按钮的 Space/Enter 走原生激活。e2e E18–E21 与静态测试覆盖。
 
-修复后再次全量跑 `npm test`、`verify`、`e2e`，均为 30/30、17/17、17/17。
+修复后再次全量跑 `npm test`、`verify`、`e2e`，均为 33/33、17/17、24/24。
 
 ## 6. 未验证 / 限制
 

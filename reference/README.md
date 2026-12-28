@@ -15,7 +15,7 @@ bundled or copied. Source facts, commit and mapping: [`../task/inputs/source-pro
 - Structural (stretch), shear and bending constraints; analytic sphere + floor collisions with friction.
 - Seeded wind field, 1.4 s gust pulse, tension-based tearing, local cutting, fixed-patch grabbing and pinning.
 - Canvas 2D software renderer (no WebGL, no textures, no fonts or images from the network).
-- Reproducible paused frames through URL parameters; 8-hex state hash.
+- Reproducible paused frames through URL parameters and exact `#state=` snapshots; 8-hex state hash.
 - Node-only test and verification suites; an optional CDP browser check (Chrome/Edge).
 
 ## Quick start
@@ -56,13 +56,22 @@ square clipped at three points, pushed by a 6 m/s wind onto a 0.55 m sphere.
 | Reset | Rebuilds the current scene with the current slider values and returns to t=0. |
 
 Keyboard: `Space` pause, `R` reset, `G` gust, `1`/`2`/`3` view, `M` toggle fabric.
-Range inputs keep their native arrow-key behaviour. The shortcuts are ignored
-while a form control has focus, so typing/arrowing in controls does not trigger them.
+Range inputs keep their native arrow-key behaviour. Tab to the canvas (it has
+`tabindex="0"` and a focus ring): arrow keys move a keyboard cursor, Enter acts in
+the current Pointer mode (Grab starts/releases, Cut cuts at the cursor, Pin toggles
+the nearest clip), and Escape releases a grab. The keyboard cursor is shown as a
+crosshair. Global Space/Enter are left to a focused button, so Space/Enter activate the
+focused button natively (Reset/Gust included); inputs, selects, links and editable
+elements keep their native keys; the remaining single-letter shortcuts still work
+while a button is focused. The help text is exposed through `aria-describedby`.
 
 ## URL parameters
 
-A paused frame can be recreated exactly. The shortest useful form is
-`/?t=2.5&paused=1`; the full parameter set is shown below:
+A paused frame can be recreated exactly in two ways. The short `/?t=2.5&paused=1`
+form replays from rest with the current parameters; after any control or
+interaction change the app additionally serialises the exact live state into the
+URL fragment as `#state=<base64url>` and restores it on reload. The full query
+parameter set is shown below (the state snapshot is appended as a fragment):
 
 ```
 /?scene=drape&material=silk&wind=6&gravity=9.81&damping=0.34&bend=50&view=shaded&mode=grab&seed=20260416&t=2.5&paused=1
@@ -76,15 +85,19 @@ A paused frame can be recreated exactly. The shortest useful form is
 | `view` | `shaded` \| `strain` \| `wire` | Overrides the preset view. |
 | `mode` | `grab` \| `cut` \| `pin` | Initial pointer mode. |
 | `seed` | integer 0…2,147,483,647 | Wind phase seed. Same seed + same steps = identical state. |
-| `t` | 0…12 seconds | Fast-forwards `t` seconds from rest before the first painted frame. |
+| `t` | 0…12 seconds | Fast-forwards `t` seconds from rest before the first painted frame. Ignored when a valid `state` snapshot is present. |
 | `paused` | `1` | Leaves the app paused after fast-forward. `prefers-reduced-motion: reduce` also starts paused when `paused` is absent. |
+| `state` | fragment `#state=<base64url>` | Exact snapshot written after control/interaction changes: simulation time, gust timer, torn/cut counters, all positions and velocities (Float64), active constraints and pins. Reloading restores the same hash and readouts. The snapshot is in the fragment so it is not sent to the HTTP server; it can be tens of KB long. It is written only while simulation time ≤ 12 s. |
 
 After any control change the app writes the current state back with
-`history.replaceState` (debounced 180 ms). Snapshots are exact up to 12 s; later
-frames are not encoded (the URL omits `t` once the simulation is past 12 s).
-Invalid numeric params are dropped rather than partially applied; invalid
-`scene`/`material`/`view`/`mode` values fall back / are ignored and counted in the
-status line.
+`history.replaceState` (debounced 180 ms). A `?t=...`-only URL is deterministic
+replay from zero; a URL with `#state=...` is an exact snapshot of positions,
+velocities, pins, cuts, time and gust phase, so a reload reproduces the hash and
+readouts rather than replaying the change history. Later than 12 s the URL omits
+both `t` and `state`. Invalid numeric params are dropped rather than partially
+applied; invalid `scene`/`material`/`view`/`mode` values fall back / are ignored
+and counted in the status line. Invalid or topology-mismatched `state` snapshots
+are ignored with a status message and the normal `t` replay is used.
 
 ## Physics model
 
@@ -150,18 +163,20 @@ npm test
 ```
 
 Runs the Node test runner over `tests/`: config/input sync, solver invariants,
-and static/accessibility/task-tree checks. No browser or network needed. Inside
-the full package the suite also asserts that `src/config.js` matches
-`task/inputs/*.json` and that the task tree exists; when `reference/` is copied
-out on its own those two package-level checks are skipped, so the reference
-still runs as a standalone app and test suite.
+snapshot codec, and static/accessibility/task-tree checks. No browser or network
+needed. Inside the full package the suite also asserts that `src/config.js`
+matches `task/inputs/*.json` and that the task tree exists; when `reference/` is
+copied out on its own those two package-level checks are skipped, so the
+reference still runs as a standalone app and test suite.
 
 Covered solver invariants: free-fall closed form with substeps = 1, pinned
 invariance, 30%→recovered strip, exponential velocity damping, sphere/floor
 non-penetration + contact count, wind direction and zero-wind stillness,
 determinism/seed/chunking, gust envelope, tension tearing, cut count, fixed-set
 grab, pin toggling, bending stiffness vs Flex, material-switch invariants,
-five-second stability of all three presets, and strain-readout consistency.
+five-second stability of all three presets, strain-readout consistency, and an
+exact state-snapshot round-trip (positions, velocities, active edges, pins,
+time, gust phase, material switch, torn/cut counters, topology rejection).
 
 ### Quantitative verification (`npm run verify`)
 
@@ -193,12 +208,14 @@ independent of the test runner and the browser.
 ### Browser checks (`npm run e2e`)
 
 `scripts/e2e.mjs` starts the static server, launches headless Chrome/Edge via the
-DevTools Protocol and checks 17 items (layout at 1440×900, strain/wire views,
+DevTools Protocol and checks 24 items (layout at 1440×900, strain/wire views,
 Banner/Denim grid, mobile 390×844 overflow + reachability, pause/play, sliders,
 radio groups, scene + reset, gust, identical URL hash, reduced-motion pause, real
-pointer drags for Grab/Cut/Pin, and zero runtime errors / remote requests).
+pointer drags for Grab/Cut/Pin, Space on focused Reset/Gust, keyboard canvas
+pin/cut/grab with arrows and Enter, exact reloads of material/wind/pin/cut state
+snapshots, and zero runtime errors / remote requests).
 
-Latest result: **17/17 PASS** (headless Chrome on Windows, Node 24). Outputs:
+Latest result: **24/24 PASS** (headless Chrome on Windows, Node 24). Outputs:
 `docs/screenshots/desktop.png`, `strain.png`, `wire.png`, `banner.png`,
 `mobile.png` and `evidence/e2e-results.json`. Set `CHROME=/path/to/chrome` if the
 browser is not in a standard location; when no browser (or no global WebSocket)
@@ -226,8 +243,9 @@ styles.css          layout, tokens, responsive rules
 src/config.js       fabrics, scenes, validation, URL parsing, Flex mapping
 src/sim/cloth.js    XPBD solver (Node + browser, no DOM)
 src/renderer.js     Canvas 2D renderer
+src/snapshot.js     exact state codec for #state= URL snapshots
 src/main.js         boot, UI wiring, fixed-step loop, pointer/keyboard, URL sync
-tests/              node:test suites (config, solver, static/task tree)
+tests/              node:test suites (config, solver, snapshot codec, static/task tree)
 scripts/serve.mjs   static server (zero deps)
 scripts/verify.mjs  quantitative acceptance run -> evidence/verify-results.json
 scripts/e2e.mjs     optional Chrome DevTools browser run -> evidence/e2e-results.json

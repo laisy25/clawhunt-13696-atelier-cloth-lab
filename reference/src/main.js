@@ -17,13 +17,18 @@ import {
 } from './config.js';
 import { ClothSolver } from './sim/cloth.js';
 import { Renderer } from './renderer.js';
+import { encodeState, restoreState } from './snapshot.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene');
+const cursorEl = $('kbd-cursor');
 
 const params = parseParams(window.location.search);
 const overrides = params.overrides || {};
 const bootTime = Number.isFinite(overrides.t) ? Math.max(0, overrides.t) : 0;
+const searchParams = new URLSearchParams(window.location.search);
+const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+const bootState = hashParams.get('state') || searchParams.get('state');
 
 const state = {
   paused: overrides.paused === true,
@@ -33,7 +38,8 @@ const state = {
   drag: null,
   cutStamp: { x: -999, y: -999 },
   lastCut: 0,
-  statusTimer: 0
+  statusTimer: 0,
+  keyboard: { visible: false, x: 0, y: 0, initialized: false }
 };
 
 const renderer = new Renderer(canvas);
@@ -58,11 +64,22 @@ function boot() {
     state.paused = true;
   }
   solver = new ClothSolver(config);
-  if (bootTime > 0) solver.advance(bootTime);
+  let restored = false;
+  let bootNote = '';
+  if (bootState) {
+    const result = restoreState(solver, bootState);
+    if (result.ok) restored = true;
+    else bootNote = `State snapshot ignored: ${result.error}`;
+  }
+  if (!restored && bootTime > 0) solver.advance(bootTime);
   renderer.setSolver(solver);
   syncControls();
   updateStats();
   updateHash();
+  if (bootNote) {
+    announce(bootNote, 6000);
+    console.warn(bootNote);
+  }
   if (params.errors.length) {
     announce(`Some URL parameters were ignored: ${params.errors[0]}`, 6000);
     console.warn('Invalid URL parameters:', params.errors);
@@ -114,10 +131,12 @@ function updatePointerMode() {
   canvas.classList.toggle('is-cut', state.mode === 'cut');
   canvas.classList.toggle('is-pin', state.mode === 'pin');
   canvas.classList.toggle('is-grabbing', state.mode === 'grab' && !!state.grab);
+  if (cursorEl) cursorEl.classList.toggle('is-grabbing', !!(state.grab && state.grab.keyboard));
+  const keyboardHint = state.keyboard.visible ? ' · arrows move · Enter act · Esc release' : '';
   const hint = $('mode-hint');
-  if (state.mode === 'cut') hint.textContent = 'Cut — drag across the weave to snip constraints';
-  else if (state.mode === 'pin') hint.textContent = 'Pin — click a particle to add or release a clip';
-  else hint.textContent = 'Grab — drag the fabric to pull it';
+  if (state.mode === 'cut') hint.textContent = `Cut — drag across the weave to snip constraints${keyboardHint}`;
+  else if (state.mode === 'pin') hint.textContent = `Pin — click a particle to add or release a clip${keyboardHint}`;
+  else hint.textContent = `Grab — drag the fabric to pull it${keyboardHint}`;
 }
 
 function announce(text, ms = 2800) {
@@ -173,10 +192,14 @@ function syncUrlNow() {
   p.set('mode', state.mode);
   p.set('seed', String(cfg.seed));
   if (state.paused) p.set('paused', '1');
+  let hash = '';
   if (solver.time > 0.005 && solver.time <= LIMITS.t[1]) {
     p.set('t', String(Math.round(solver.time * 100) / 100));
+    // The potentially large exact state lives in the fragment so it is never
+    // sent to the static server (default HTTP header limits stay small).
+    hash = `#state=${encodeState(solver)}`;
   }
-  const url = `${window.location.pathname}?${p.toString()}`;
+  const url = `${window.location.pathname}?${p.toString()}${hash}`;
   window.history.replaceState(null, '', url);
 }
 
@@ -332,6 +355,7 @@ $('reset').addEventListener('click', () => {
   acc = 0;
   updateStats();
   updateHash();
+  updatePointerMode();
   announce('Scene reset', 1400);
   syncUrlSoon();
 });
@@ -343,10 +367,16 @@ $('reset').addEventListener('click', () => {
 window.addEventListener('keydown', (event) => {
   const target = event.target;
   const tag = target && target.tagName ? target.tagName : '';
-  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || event.metaKey || event.ctrlKey || event.altKey) {
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' ||
+      tag === 'A' || tag === 'SUMMARY' || (target && target.isContentEditable) ||
+      event.metaKey || event.ctrlKey || event.altKey) {
     return;
   }
   const key = event.key.toLowerCase();
+  if (tag === 'BUTTON' && (key === ' ' || key === 'spacebar' || key === 'enter')) {
+    // Let the focused button activate natively instead of stealing Space/Enter.
+    return;
+  }
   if (key === ' ' || key === 'spacebar') {
     event.preventDefault();
     setPaused(!state.paused);
@@ -402,6 +432,138 @@ function worldOfVertex(i) {
   return [solver.pos[j], solver.pos[j + 1], solver.pos[j + 2]];
 }
 
+/* ------------------------------------------------------------------ */
+/* Keyboard stage cursor                                              */
+/* ------------------------------------------------------------------ */
+
+function ensureKeyboardCursor() {
+  const rect = canvas.getBoundingClientRect();
+  if (!state.keyboard.initialized || !Number.isFinite(state.keyboard.x) || !Number.isFinite(state.keyboard.y)) {
+    state.keyboard.x = rect.width / 2;
+    state.keyboard.y = rect.height / 2;
+    state.keyboard.initialized = true;
+  }
+  state.keyboard.x = Math.min(Math.max(1, rect.width - 1), Math.max(1, state.keyboard.x));
+  state.keyboard.y = Math.min(Math.max(1, rect.height - 1), Math.max(1, state.keyboard.y));
+}
+
+function positionKeyboardCursor() {
+  if (!cursorEl) return;
+  cursorEl.style.left = `${state.keyboard.x}px`;
+  cursorEl.style.top = `${state.keyboard.y}px`;
+  cursorEl.classList.toggle('is-grabbing', !!(state.grab && state.grab.keyboard));
+}
+
+function setKeyboardCursorVisible(show) {
+  state.keyboard.visible = show;
+  if (cursorEl) cursorEl.hidden = !show;
+  if (show) {
+    ensureKeyboardCursor();
+    positionKeyboardCursor();
+  }
+  updatePointerMode();
+}
+
+function snapKeyboardToVertex(index) {
+  const x = renderer.sx[index];
+  const y = renderer.sy[index];
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+  state.keyboard.x = x;
+  state.keyboard.y = y;
+  state.keyboard.initialized = true;
+  positionKeyboardCursor();
+}
+
+function nearestKeyboardVertex() {
+  return nearestVertex(state.keyboard.x, state.keyboard.y, 1e9);
+}
+
+function releaseKeyboardGrab(silent = false) {
+  if (!state.grab || !state.grab.keyboard) return false;
+  state.grab = null;
+  solver.clearGrab();
+  canvas.classList.remove('is-grabbing');
+  if (cursorEl) cursorEl.classList.remove('is-grabbing');
+  updatePointerMode();
+  if (!silent) announce('Grab released', 900);
+  syncUrlSoon();
+  return true;
+}
+
+function startKeyboardGrab() {
+  if (state.grab) return;
+  const pick = nearestKeyboardVertex();
+  if (pick < 0) return;
+  snapKeyboardToVertex(pick);
+  const start = worldOfVertex(pick);
+  const ray = renderer.unproject(state.keyboard.x, state.keyboard.y, start[2]);
+  state.grab = {
+    target: start.slice(),
+    strength: 0.34,
+    list: solver.collectGrab(start, 0.17),
+    offset: [start[0] - ray[0], start[1] - ray[1], start[2] - ray[2]],
+    zPlane: start[2],
+    pointerId: 'keyboard',
+    keyboard: true
+  };
+  solver.setGrab(state.grab.target, state.grab.list, 190, 24);
+  if (state.paused) setPaused(false);
+  canvas.classList.add('is-grabbing');
+  if (cursorEl) cursorEl.classList.add('is-grabbing');
+  updatePointerMode();
+  announce('Keyboard grab — arrows move, Enter releases', 1800);
+}
+
+function keyboardCut() {
+  const pick = nearestKeyboardVertex();
+  if (pick < 0) return;
+  snapKeyboardToVertex(pick);
+  const removed = solver.cutAt(worldOfVertex(pick), 0.06);
+  if (removed > 0) {
+    state.lastCut = solver.cut;
+    updateStats();
+    updateHash();
+    announce(`${solver.cut} edges cut`, 1400);
+    syncUrlSoon();
+  }
+}
+
+function keyboardPin() {
+  const pick = nearestKeyboardVertex();
+  if (pick < 0) return;
+  snapKeyboardToVertex(pick);
+  const pinned = solver.togglePin(pick);
+  updateStats();
+  updateHash();
+  announce(pinned ? 'Clip added' : 'Clip released', 1200);
+  syncUrlSoon();
+}
+
+function keyboardActivate() {
+  if (state.mode === 'grab') {
+    if (state.grab && state.grab.keyboard) releaseKeyboardGrab();
+    else startKeyboardGrab();
+  } else if (state.mode === 'cut') {
+    keyboardCut();
+  } else {
+    keyboardPin();
+  }
+}
+
+function moveKeyboardCursor(dx, dy) {
+  ensureKeyboardCursor();
+  const rect = canvas.getBoundingClientRect();
+  state.keyboard.x = Math.min(Math.max(1, rect.width - 1), state.keyboard.x + dx);
+  state.keyboard.y = Math.min(Math.max(1, rect.height - 1), state.keyboard.y + dy);
+  if (state.grab && state.grab.keyboard) {
+    const target = renderer.unproject(state.keyboard.x, state.keyboard.y, state.grab.zPlane);
+    state.grab.target[0] = target[0] + state.grab.offset[0];
+    state.grab.target[1] = target[1] + state.grab.offset[1];
+    state.grab.target[2] = target[2] + state.grab.offset[2];
+  }
+  positionKeyboardCursor();
+}
+
 function doCut(x, y, touch) {
   const pick = nearestVertex(x, y, touch ? 56 : 44);
   let point;
@@ -419,6 +581,8 @@ function doCut(x, y, touch) {
 
 canvas.addEventListener('pointerdown', (event) => {
   if (event.button !== undefined && event.button !== 0) return;
+  if (state.keyboard.visible) setKeyboardCursorVisible(false);
+  if (state.grab && state.grab.keyboard) releaseKeyboardGrab(true);
   const { x, y, rect } = canvasPoint(event);
   const touch = event.pointerType === 'touch';
 
@@ -489,6 +653,7 @@ function endPointer(event) {
     solver.clearGrab();
     canvas.classList.remove('is-grabbing');
     if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+    updatePointerMode();
     syncUrlSoon();
   }
   if (state.drag && state.drag.pointerId === event.pointerId) {
@@ -501,6 +666,38 @@ function endPointer(event) {
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('lostpointercapture', endPointer);
+
+canvas.addEventListener('focus', () => {
+  if (!state.keyboard.visible && canvas.matches(':focus-visible')) setKeyboardCursorVisible(true);
+});
+
+canvas.addEventListener('blur', () => {
+  releaseKeyboardGrab(true);
+  if (state.keyboard.visible) setKeyboardCursorVisible(false);
+});
+
+canvas.addEventListener('keydown', (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  const key = event.key;
+  if (key === 'ArrowLeft' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowDown') {
+    event.preventDefault();
+    if (!state.keyboard.visible) setKeyboardCursorVisible(true);
+    const step = event.shiftKey ? 24 : 6;
+    const dx = key === 'ArrowLeft' ? -step : key === 'ArrowRight' ? step : 0;
+    const dy = key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0;
+    moveKeyboardCursor(dx, dy);
+    return;
+  }
+  if (key === 'Enter') {
+    event.preventDefault();
+    if (!state.keyboard.visible) setKeyboardCursorVisible(true);
+    keyboardActivate();
+    return;
+  }
+  if (key === 'Escape') {
+    if (releaseKeyboardGrab()) event.preventDefault();
+  }
+});
 
 /* ------------------------------------------------------------------ */
 /* Housekeeping                                                        */

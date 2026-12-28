@@ -37,6 +37,9 @@ test('all controls have labels, units and accessible grouping', () => {
     assert.match(html, new RegExp(`role="radiogroup" aria-labelledby="${name}-label"`), `${name} radiogroup`);
   }
   assert.match(html, /<canvas id="scene"[^>]*role="img"[^>]*aria-label="[^"]+"/);
+  assert.match(html, /<canvas id="scene"[^>]*tabindex="0"[^>]*aria-describedby="kbd-help"/);
+  assert.match(html, /id="kbd-help"/);
+  assert.match(html, /id="kbd-cursor"/);
   assert.match(html, /<html lang="en">/);
   assert.match(html, /<meta name="viewport"/);
   assert.match(html, /aria-live="polite"/);
@@ -66,7 +69,7 @@ test('the reference has zero runtime dependencies and no network fetches', () =>
   assert.match(pkg.scripts.test, /node --test/);
   assert.match(pkg.scripts.verify, /verify\.mjs/);
 
-  const files = ['index.html', 'styles.css', 'src/main.js', 'src/config.js', 'src/renderer.js', 'src/sim/cloth.js'];
+  const files = ['index.html', 'styles.css', 'src/main.js', 'src/config.js', 'src/renderer.js', 'src/sim/cloth.js', 'src/snapshot.js'];
   for (const file of files) {
     const text = read(file);
     assert.equal(/\r/.test(text), false, `${file} should use LF`);
@@ -87,7 +90,8 @@ test('application module wires the solver, renderer and all controls', () => {
   for (const token of [
     'new ClothSolver', 'new Renderer', 'buildConfig', 'parseParams', 'requestAnimationFrame',
     'pointerdown', 'pointermove', 'pointerup', 'stateHash', 'setMaterial', 'setBend',
-    'togglePin', 'setGrab', 'collectGrab', 'cutAt', 'triggerGust', 'matchMedia'
+    'togglePin', 'setGrab', 'collectGrab', 'cutAt', 'triggerGust', 'matchMedia',
+    'restoreState', 'encodeState', "tag === 'BUTTON'", 'keyboardActivate'
   ]) {
     assert.ok(main.includes(token), `main.js should use ${token}`);
   }

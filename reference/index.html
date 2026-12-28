@@ -11,7 +11,8 @@
 <body>
   <div id="app">
     <main class="stage">
-      <canvas id="scene" role="img" aria-label="Interactive cloth simulation. A pinned fabric sheet moves in wind and can drape over a sphere; use the controls to change fabric, wind, gravity and view."></canvas>
+      <canvas id="scene" role="img" aria-label="Interactive cloth simulation. A pinned fabric sheet moves in wind and can drape over a sphere; use the controls to change fabric, wind, gravity and view." tabindex="0" aria-describedby="kbd-help"></canvas>
+      <div id="kbd-cursor" class="kbd-cursor" hidden aria-hidden="true"></div>
 
       <header class="stage-head">
         <p class="eyebrow">Atelier 01 · Textile motion study</p>
@@ -119,7 +120,8 @@
       </section>
 
       <p class="model-line">XPBD · 6 substeps · 4 iterations · fixed 1/60 s</p>
-      <p class="shortcuts"><kbd>Space</kbd> pause · <kbd>R</kbd> reset · <kbd>G</kbd> gust · <kbd>1</kbd>–<kbd>3</kbd> view</p>
+      <p class="shortcuts"><kbd>Space</kbd> pause · <kbd>R</kbd> reset · <kbd>G</kbd> gust · <kbd>1</kbd>–<kbd>3</kbd> view · <kbd>Tab</kbd> stage, <kbd>arrows</kbd> move, <kbd>Enter</kbd> act</p>
+      <p id="kbd-help" class="sr-only">Stage keyboard controls: focus the stage with Tab. Arrow keys move the keyboard cursor; Enter grabs the cloth at the nearest particle when Pointer is Grab (arrow keys then move the grabbed cloth, Enter again releases), cuts at the cursor when Pointer is Cut, or toggles the nearest clip when Pointer is Pin. Escape releases a grab. Tab to the Pointer radio group to change mode.</p>
       <p class="status" id="status" role="status" aria-live="polite"></p>
     </aside>
   </div>

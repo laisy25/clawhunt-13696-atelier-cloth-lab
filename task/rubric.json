@@ -48,8 +48,8 @@
     {
       "id": "V6", "group": "visual", "critical": false,
       "title": "Keyboard and assistive support",
-      "criterion": "Controls have labels and units, the canvas has role=img and an aria-label, focus-visible outlines work, Enter/Space operate buttons, the status region is polite, and reduced-motion preference starts the simulation paused.",
-      "check": "Inspect index.html for label/for, output/for, role=radiogroup, aria-live and aria-label; tab through the panel in Chrome and check focus rings; emulate prefers-reduced-motion: reduce and reload; assert state.paused === true."
+      "criterion": "Controls have labels and units, the canvas has role=img, an aria-label and tabindex=0 with keyboard equivalents (arrow cursor, Enter activates Grab/Cut/Pin, Escape releases a grab), focus-visible outlines work, Space/Enter activate focused buttons rather than being captured by global shortcuts, the status region is polite, and reduced-motion preference starts the simulation paused.",
+      "check": "Inspect index.html for label/for, output/for, role=radiogroup, aria-live, aria-label, tabindex and keyboard help; tab to the canvas and use arrows plus Enter in each Pointer mode; focus Reset and Gust and press Space, asserting Reset time -> 0 and Gust timer > 0; emulate prefers-reduced-motion: reduce and reload; assert state.paused === true."
     },
     {
       "id": "V7", "group": "visual", "critical": false,
@@ -96,8 +96,8 @@
     {
       "id": "F7", "group": "functional", "critical": true,
       "title": "URL reproducibility",
-      "criterion": "scene, material, wind, gravity, damping, bend, view, mode, seed, t and paused round-trip through the URL; ?t=<seconds> fast-forwards then pauses if requested; loading the same URL twice gives the same state hash; URL snapshots are exact up to 12 s.",
-      "check": "Load ?scene=banner&material=silk&wind=8&gravity=9&damping=0.4&bend=70&view=wire&mode=cut&seed=7&t=2&paused=1 twice; assert identical hash, state.paused, material and view; assert history.replaceState updates the URL after a slider change."
+      "criterion": "scene, material, wind, gravity, damping, bend, view, mode, seed, t and paused round-trip through the URL; ?t=<seconds> fast-forwards then pauses if requested; loading the same URL twice gives the same state hash; after changing a control or pin/cut, the generated URL (with a serialized state snapshot, possibly in the fragment) reloads to the same hash and readouts; snapshots are exact up to 12 s.",
+      "check": "Load ?scene=banner&material=silk&wind=8&gravity=9&damping=0.4&bend=70&view=wire&mode=cut&seed=7&t=2&paused=1 twice and compare hash/state; while paused change material and wind, capture and reload the URL, compare hash and readouts; pin and cut, capture and reload, compare pins/cut/active/hash; confirm ?t=... replay still works and history.replaceState updates the URL."
     },
     {
       "id": "F8", "group": "functional", "critical": false,

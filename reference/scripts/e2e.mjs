@@ -220,6 +220,23 @@ try {
 
   const externalRequests = () => networkRequests.filter((u) => !u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:'));
 
+  const pressKey = async (key, code, vk, text) => {
+    await send('Input.dispatchKeyEvent', {
+      type: 'keyDown', key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk,
+      ...(text !== undefined ? { text } : {})
+    });
+    await sleep(30);
+    await send('Input.dispatchKeyEvent', {
+      type: 'keyUp', key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk
+    });
+    await sleep(80);
+  };
+
+  const statsNow = () => json(`(() => {
+    const s = window.__clothLab.solver;
+    return { hash: s.stateHash(), ...s.getStats(), paused: window.__clothLab.state.paused };
+  })()`);
+
   const snapshot = () => json(`(() => {
     const lab = window.__clothLab;
     const solver = lab.solver;
@@ -465,6 +482,109 @@ try {
   check('E17', 'no runtime errors and no remote requests during the run',
     hasErrors() && externalRequests().length === 0,
     { runtimeErrors, consoleErrors, externalRequests: externalRequests() });
+
+  /* ---------------------------------------------------------------- */
+  /* Scenario 8: keyboard activation and state snapshots                */
+  /* ---------------------------------------------------------------- */
+  await navigate(`${base}/?wind=0&t=1.5&paused=1&scene=drape&seed=11`);
+  await evaluate("document.getElementById('reset').focus()");
+  const focusedReset = await evaluate('document.activeElement.id');
+  await pressKey(' ', 'Space', 32, ' ');
+  await sleep(350);
+  const afterResetSpace = await statsNow();
+  check('E18', 'Space on focused Reset activates reset, not global pause',
+    focusedReset === 'reset' && afterResetSpace.time < 0.05 && afterResetSpace.paused === true && hasErrors(),
+    { focusedReset, time: afterResetSpace.time, paused: afterResetSpace.paused, errors: runtimeErrors.concat(consoleErrors) });
+
+  await navigate(`${base}/?wind=0&t=1.5&paused=1&scene=drape&seed=11`);
+  await evaluate("document.getElementById('gust').focus()");
+  const focusedGust = await evaluate('document.activeElement.id');
+  await pressKey(' ', 'Space', 32, ' ');
+  await sleep(350);
+  const afterGustSpace = await json('({ paused: window.__clothLab.state.paused, timer: window.__clothLab.solver.gustTimer, time: window.__clothLab.solver.time })');
+  check('E19', 'Space on focused Gust triggers Gust instead of global pause',
+    focusedGust === 'gust' && afterGustSpace.paused === false && afterGustSpace.timer > 0 && hasErrors(),
+    { focusedGust, ...afterGustSpace, errors: runtimeErrors.concat(consoleErrors) });
+
+  await navigate(`${base}/?wind=0&t=1&paused=1&scene=drape&seed=3&mode=pin`);
+  const pinsKeyboardBefore = await evaluate('window.__clothLab.solver.pinCount()');
+  await evaluate("document.getElementById('scene').focus()");
+  const focusedScene = await evaluate('document.activeElement.id');
+  await pressKey('Enter', 'Enter', 13);
+  await sleep(300);
+  const pinsKeyboardAfter = await evaluate('window.__clothLab.solver.pinCount()');
+  await evaluate("document.querySelector('input[name=\"mode\"][value=\"cut\"]').click()");
+  await sleep(150);
+  await evaluate("document.getElementById('scene').focus()");
+  const cutKeyboardBefore = await evaluate('window.__clothLab.solver.cut');
+  await pressKey('Enter', 'Enter', 13);
+  await sleep(300);
+  const cutKeyboardAfter = await evaluate('window.__clothLab.solver.cut');
+  check('E20', 'keyboard Enter pins and cuts on the focused canvas',
+    focusedScene === 'scene' && pinsKeyboardAfter > pinsKeyboardBefore && cutKeyboardAfter > cutKeyboardBefore && hasErrors(),
+    { focusedScene, pinsKeyboardBefore, pinsKeyboardAfter, cutKeyboardBefore, cutKeyboardAfter, errors: runtimeErrors.concat(consoleErrors) });
+
+  await navigate(`${base}/?wind=0&t=1&paused=1&scene=drape&seed=3&mode=grab`);
+  await evaluate("document.getElementById('scene').focus()");
+  await pressKey('Enter', 'Enter', 13);
+  await sleep(300);
+  const grabKeyboardStart = await json('({ grab: !!window.__clothLab.state.grab, keyboard: !!(window.__clothLab.state.grab && window.__clothLab.state.grab.keyboard), paused: window.__clothLab.state.paused, tx: window.__clothLab.state.grab ? window.__clothLab.state.grab.target[0] : null })');
+  await pressKey('ArrowRight', 'ArrowRight', 39);
+  await pressKey('ArrowRight', 'ArrowRight', 39);
+  await pressKey('ArrowUp', 'ArrowUp', 38);
+  await sleep(450);
+  const grabKeyboardMoved = await json('({ tx: window.__clothLab.state.grab ? window.__clothLab.state.grab.target[0] : null, ty: window.__clothLab.state.grab ? window.__clothLab.state.grab.target[1] : null })');
+  await pressKey('Enter', 'Enter', 13);
+  await sleep(200);
+  const grabKeyboardEnd = await evaluate('!!window.__clothLab.state.grab');
+  check('E21', 'keyboard grab uses arrows and Enter releases',
+    grabKeyboardStart.grab === true && grabKeyboardStart.keyboard === true && grabKeyboardStart.paused === false &&
+    grabKeyboardMoved.tx !== null && grabKeyboardStart.tx !== null &&
+    (Math.abs(grabKeyboardMoved.tx - grabKeyboardStart.tx) > 0.001 || Math.abs(grabKeyboardMoved.ty - grabKeyboardStart.ty) > 0.001) &&
+    grabKeyboardEnd === false && hasErrors(),
+    { start: grabKeyboardStart, moved: grabKeyboardMoved, stillGrabbing: grabKeyboardEnd, errors: runtimeErrors.concat(consoleErrors) });
+
+  const stateKeys = ['hash', 'time', 'active', 'torn', 'cut', 'pins', 'meanStrain', 'maxStrain', 'kineticEnergy'];
+  await navigate(`${base}/?t=2.5&paused=1&wind=6&seed=20260416&scene=drape`);
+  await evaluate("document.querySelector('input[name=\"material\"][value=\"denim\"]').click()");
+  await sleep(500);
+  const materialUrl = await evaluate('location.href');
+  const materialBefore = await statsNow();
+  await navigate(materialUrl);
+  const materialAfter = await statsNow();
+  const materialExact = stateKeys.every((key) => materialBefore[key] === materialAfter[key]);
+  check('E22', 'URL state snapshot reproduces a material change exactly',
+    materialUrl.includes('state=') && materialUrl.includes('material=denim') && materialExact && materialAfter.paused === true && hasErrors(),
+    { urlHasState: materialUrl.includes('state='), urlLength: materialUrl.length, exact: materialExact, before: materialBefore, after: materialAfter, errors: runtimeErrors.concat(consoleErrors) });
+
+  await evaluate("(() => { const el = document.getElementById('wind'); el.value = '12'; el.dispatchEvent(new Event('input', { bubbles: true })); })()");
+  await sleep(500);
+  const windUrl = await evaluate('location.href');
+  const windBefore = await statsNow();
+  await navigate(windUrl);
+  const windAfter = await statsNow();
+  const windExact = stateKeys.every((key) => windBefore[key] === windAfter[key]);
+  check('E23', 'URL state snapshot reproduces a wind slider change exactly',
+    windUrl.includes('state=') && windUrl.includes('wind=12') && windExact && windAfter.paused === true && hasErrors(),
+    { urlHasState: windUrl.includes('state='), urlLength: windUrl.length, exact: windExact, before: windBefore, after: windAfter, errors: runtimeErrors.concat(consoleErrors) });
+
+  await navigate(`${base}/?wind=0&t=2&paused=1&scene=drape&seed=7&mode=pin`);
+  await evaluate("document.getElementById('scene').focus()");
+  await pressKey('Enter', 'Enter', 13);
+  await sleep(300);
+  await evaluate("document.querySelector('input[name=\"mode\"][value=\"cut\"]').click()");
+  await sleep(150);
+  await evaluate("document.getElementById('scene').focus()");
+  await pressKey('Enter', 'Enter', 13);
+  await sleep(500);
+  const pinCutUrl = await evaluate('location.href');
+  const pinCutBefore = await statsNow();
+  await navigate(pinCutUrl);
+  const pinCutAfter = await statsNow();
+  const pinCutExact = stateKeys.every((key) => pinCutBefore[key] === pinCutAfter[key]);
+  check('E24', 'URL state snapshot preserves pin and cut state exactly',
+    pinCutUrl.includes('state=') && pinCutExact && pinCutAfter.pins > 3 && pinCutAfter.cut > 0 && hasErrors(),
+    { urlHasState: pinCutUrl.includes('state='), urlLength: pinCutUrl.length, exact: pinCutExact, before: pinCutBefore, after: pinCutAfter, errors: runtimeErrors.concat(consoleErrors) });
 
   const failed = checks.filter((c) => !c.pass);
   exitCode = failed.length ? 1 : 0;
