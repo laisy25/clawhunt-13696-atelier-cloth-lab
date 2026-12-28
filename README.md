@@ -4,6 +4,8 @@
 
 > 状态说明：`reference/` 中的代码、测试与浏览器检查已在本机跑通（下文数字为当前版本实测）；视觉项为对照设计稿和固定视口截图的**自评**，不是人类专家或第三方验收。评审可自行复跑全部命令。
 
+**收官预览**：https://laisy25.github.io/clawhunt-13696-atelier-cloth-lab/ （`gh-pages` 分支；完整包为同一仓库 `main`）。验收清单见 `ACCEPTANCE-CHECKLIST.md`，补充验收映射见 `docs/FINAL-ACCEPTANCE.md`，演示入口为 `npm run demo` / `npm run degenerate`。
+
 ## 目录
 
 ```
