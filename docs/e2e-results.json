@@ -105,10 +105,10 @@
           "left": 0,
           "right": 390,
           "top": 473,
-          "bottom": 1323
+          "bottom": 1352
         },
         "controlsInsideHorizontally": true,
-        "scrollHeight": 1323,
+        "scrollHeight": 1352,
         "errors": []
       }
     },
@@ -166,7 +166,7 @@
       "detail": {
         "immediately": {
           "paused": false,
-          "timer": 1.183333333333334
+          "timer": 1.1333333333333342
         },
         "after1700ms": {
           "paused": false,
@@ -203,8 +203,8 @@
         },
         "after": {
           "grab": true,
-          "x": 0.05220120453736544,
-          "y": -0.6222130641171267,
+          "x": 0.054376285368633016,
+          "y": -0.6255875480066191,
           "pinY": 0.9,
           "paused": false,
           "target": [
@@ -234,10 +234,10 @@
         "pinsBefore": 3,
         "pinsAfter": 4,
         "pinPoint": {
-          "x": 429.0739440917969,
-          "y": 490.8653259277344,
-          "wx": -0.03214750267106164,
-          "wy": -0.09603930390517275,
+          "x": 428.985595703125,
+          "y": 490.8493347167969,
+          "wx": -0.032461523830511166,
+          "wy": -0.095993096237093,
           "wz": 0
         }
       }
@@ -270,8 +270,8 @@
       "detail": {
         "focusedGust": "gust",
         "paused": false,
-        "timer": 1.0666666666666678,
-        "time": 1.8333333333333317,
+        "timer": 0.9333333333333345,
+        "time": 1.9666666666666646,
         "errors": []
       }
     },
@@ -327,6 +327,10 @@
           "meanStrain": 0.004172885659364321,
           "maxStrain": 0.0807540202302012,
           "kineticEnergy": 0.002973562601653494,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.359906991710991,
+          "seamGapMax": 1.5,
           "paused": true
         },
         "after": {
@@ -341,6 +345,10 @@
           "meanStrain": 0.004172885659364321,
           "maxStrain": 0.0807540202302012,
           "kineticEnergy": 0.002973562601653494,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.359906991710991,
+          "seamGapMax": 1.5,
           "paused": true
         },
         "errors": []
@@ -366,6 +374,10 @@
           "meanStrain": 0.004172885659364321,
           "maxStrain": 0.0807540202302012,
           "kineticEnergy": 0.002973562601653494,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.359906991710991,
+          "seamGapMax": 1.5,
           "paused": true
         },
         "after": {
@@ -380,6 +392,10 @@
           "meanStrain": 0.004172885659364321,
           "maxStrain": 0.0807540202302012,
           "kineticEnergy": 0.002973562601653494,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.359906991710991,
+          "seamGapMax": 1.5,
           "paused": true
         },
         "errors": []
@@ -405,6 +421,10 @@
           "meanStrain": 0.0032612139266399486,
           "maxStrain": 0.08116904881978375,
           "kineticEnergy": 0.0002457458632664497,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.4866714267450738,
+          "seamGapMax": 1.5,
           "paused": true
         },
         "after": {
@@ -419,6 +439,10 @@
           "meanStrain": 0.0032612139266399486,
           "maxStrain": 0.08116904881978375,
           "kineticEnergy": 0.0002457458632664497,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.4866714267450738,
+          "seamGapMax": 1.5,
           "paused": true
         },
         "errors": []
@@ -445,6 +469,10 @@
           "meanStrain": 5.551115123125837e-17,
           "maxStrain": 6.47630097698008e-16,
           "kineticEnergy": 0,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.5,
+          "seamGapMax": 1.5,
           "paused": true
         },
         "after": {
@@ -459,6 +487,10 @@
           "meanStrain": 5.551115123125837e-17,
           "maxStrain": 6.47630097698008e-16,
           "kineticEnergy": 0,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.5,
+          "seamGapMax": 1.5,
           "paused": true
         },
         "errors": []
@@ -485,6 +517,10 @@
           "meanStrain": 5.551115123125837e-17,
           "maxStrain": 6.47630097698008e-16,
           "kineticEnergy": 0,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.5,
+          "seamGapMax": 1.5,
           "paused": true
         },
         "after": {
@@ -499,6 +535,10 @@
           "meanStrain": 5.551115123125837e-17,
           "maxStrain": 6.47630097698008e-16,
           "kineticEnergy": 0,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.5,
+          "seamGapMax": 1.5,
           "paused": true
         },
         "errors": []
@@ -525,6 +565,10 @@
           "meanStrain": 5.110331788287058e-17,
           "maxStrain": 6.47630097698008e-16,
           "kineticEnergy": 0,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.5,
+          "seamGapMax": 1.5,
           "paused": true
         },
         "after": {
@@ -539,6 +583,10 @@
           "meanStrain": 5.110331788287058e-17,
           "maxStrain": 6.47630097698008e-16,
           "kineticEnergy": 0,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.5,
+          "seamGapMax": 1.5,
           "paused": true
         },
         "errors": []
@@ -565,6 +613,10 @@
           "meanStrain": 0.003990599891333814,
           "maxStrain": 0.0738261207300886,
           "kineticEnergy": 0.000440794672362369,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.2138605783590888,
+          "seamGapMax": 1.5,
           "paused": true
         },
         "after": {
@@ -579,7 +631,55 @@
           "meanStrain": 0.003990599891333814,
           "maxStrain": 0.0738261207300886,
           "kineticEnergy": 0.000440794672362369,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.2138605783590888,
+          "seamGapMax": 1.5,
           "paused": true
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "E29",
+      "name": "Seam button closes the side seam and writes seam URL state",
+      "pass": true,
+      "detail": {
+        "before": {
+          "gap": 1.4860669941918945,
+          "active": 0
+        },
+        "on": {
+          "pressed": "true",
+          "active": 29,
+          "readout": "1.486 m",
+          "gap": 1.4860669941918945
+        },
+        "after": {
+          "gap": 0.10871076849075648,
+          "active": 29
+        },
+        "urlHasSeam": true,
+        "urlLength": 54956,
+        "errors": []
+      }
+    },
+    {
+      "id": "E30",
+      "name": "Seam state snapshot reloads with the same seam module metrics",
+      "pass": true,
+      "detail": {
+        "urlHasSeam": true,
+        "urlHasState": true,
+        "before": {
+          "hash": "0356bd98",
+          "gap": 0.10871076849075648,
+          "active": 29
+        },
+        "after": {
+          "hash": "0356bd98",
+          "gap": 0.10871076849075648,
+          "active": 29
         },
         "errors": []
       }

@@ -12,6 +12,8 @@
     "start": "node scripts/serve.mjs",
     "test": "node --test",
     "verify": "node scripts/verify.mjs",
+    "degenerate": "node scripts/degenerate.mjs",
+    "demo": "node scripts/demo.mjs",
     "e2e": "node scripts/e2e.mjs"
   }
 }

@@ -7,6 +7,7 @@ import {
   SCENES,
   VIEWS,
   MODES,
+  SEAM,
   LIMITS,
   DEFAULT_SEED,
   buildConfig,
@@ -20,6 +21,7 @@ const HAS_TASK_INPUTS = existsSync(new URL('fabric-library.json', taskDir)) &&
   existsSync(new URL('scene-presets.json', taskDir));
 const fabricLibrary = HAS_TASK_INPUTS ? JSON.parse(readFileSync(new URL('fabric-library.json', taskDir), 'utf8')) : null;
 const scenePresets = HAS_TASK_INPUTS ? JSON.parse(readFileSync(new URL('scene-presets.json', taskDir), 'utf8')) : null;
+const seamParams = HAS_TASK_INPUTS ? JSON.parse(readFileSync(new URL('seam-params.json', taskDir), 'utf8')) : null;
 
 const FABRIC_KEYS = ['label', 'arealMass', 'shearCompliance', 'bendCompliance', 'aero', 'breakForce', 'color', 'sheen', 'fault'];
 const SCENE_KEYS = ['label', 'note', 'cols', 'rows', 'width', 'height', 'topY', 'pins', 'material',
@@ -44,6 +46,12 @@ test('task inputs and runtime presets stay in sync', {
   }
   assert.equal(scenePresets.scenes.length, Object.keys(SCENES).length);
   assert.equal(scenePresets.defaultScene, 'drape');
+  assert.ok(seamParams, 'missing seam-params.json');
+  assert.equal(seamParams.id, SEAM.id);
+  assert.equal(seamParams.restLength, SEAM.restLength);
+  assert.equal(seamParams.compliance, SEAM.compliance);
+  assert.equal(seamParams.pairs, SEAM.pairs);
+  assert.equal(seamParams.defaultEnabled, false);
   assert.equal(scenePresets.fixedStep.dt, 1 / 60);
   assert.equal(scenePresets.fixedStep.substeps, 6);
   assert.equal(scenePresets.fixedStep.iterations, 4);
@@ -116,6 +124,11 @@ test('validateConfig accepts a full valid config and rejects bad values', () => 
 
   const edge = validateConfig({ wind: 16, gravity: 0, damping: 0, bend: 100, seed: 0, t: 0 });
   assert.equal(edge.ok, true);
+  const seam = validateConfig({ seam: true });
+  assert.equal(seam.ok, true);
+  assert.equal(seam.value.seam, true);
+  assert.equal(validateConfig({ seam: '0' }).value.seam, false);
+  assert.equal(validateConfig({ seam: 'nope' }).ok, false);
 });
 
 test('parseParams converts numbers, booleans and flags unknown/invalid values', () => {
@@ -140,4 +153,9 @@ test('parseParams converts numbers, booleans and flags unknown/invalid values', 
 
   assert.equal(parseParams('').ok, true);
   assert.equal(parseParams('?t=2&paused=0').overrides.paused, false);
+  const seam = parseParams('?seam=1&scene=banner');
+  assert.equal(seam.ok, true);
+  assert.equal(seam.overrides.seam, true);
+  assert.equal(parseParams('?seam=0').overrides.seam, false);
+  assert.equal(parseParams('?seam=maybe').ok, false);
 });

@@ -1,0 +1,13 @@
+{
+  "schema": "atelier.seam.v1",
+  "id": "side-seam",
+  "label": "Side seam",
+  "pairs": "left and right boundary columns at every row",
+  "restLength": 0.02,
+  "compliance": 0.12,
+  "defaultEnabled": false,
+  "units": {
+    "restLength": "m",
+    "compliance": "m/N"
+  }
+}

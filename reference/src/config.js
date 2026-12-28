@@ -101,6 +101,13 @@ export const SCENES = Object.freeze({
 
 export const VIEWS = Object.freeze(['shaded', 'strain', 'wire']);
 export const MODES = Object.freeze(['grab', 'cut', 'pin']);
+export const SEAM = Object.freeze({
+  id: 'side-seam',
+  label: 'Side seam',
+  restLength: 0.02, // m; a small seam allowance between left/right edge particles
+  compliance: 0.12, // m / N; a real but soft stitch
+  pairs: 'left and right boundary columns at every row'
+});
 export const DEFAULT_SEED = 20260416;
 export const GUST_STRENGTH = 6.0; // m/s added on top of the base wind
 export const GUST_DURATION = 1.4; // s
@@ -151,6 +158,7 @@ export function buildConfig(sceneId = 'drape', overrides = {}) {
   const bend = num('bend', overrides.bend ?? scene.bend, LIMITS.bend);
   const seed = Math.round(num('seed', overrides.seed ?? DEFAULT_SEED, LIMITS.seed));
   const view = VIEWS.includes(overrides.view) ? overrides.view : scene.view;
+  const seam = overrides.seam === true || overrides.seam === 1 || overrides.seam === '1' || overrides.seam === 'true';
 
   return {
     scene: scene.id,
@@ -167,6 +175,9 @@ export function buildConfig(sceneId = 'drape', overrides = {}) {
     bend,
     seed,
     view,
+    seam,
+    seamRest: SEAM.restLength,
+    seamCompliance: SEAM.compliance,
     sphere: scene.sphere ? {
       center: [...scene.sphere.center],
       radius: scene.sphere.radius,
@@ -238,6 +249,13 @@ export function validateConfig(input) {
     else value.mode = input.mode;
   }
   if (input.paused !== undefined) value.paused = input.paused === true || input.paused === '1' || input.paused === 1;
+  if (input.seam !== undefined) {
+    if (!(input.seam === true || input.seam === false || input.seam === '1' || input.seam === '0' || input.seam === 1 || input.seam === 0)) {
+      errors.push('seam must be a boolean');
+    } else {
+      value.seam = input.seam === true || input.seam === '1' || input.seam === 1;
+    }
+  }
   return { ok: errors.length === 0, errors, value };
 }
 
@@ -252,7 +270,11 @@ export function parseParams(source) {
     else if (key === 'wind' || key === 'gravity' || key === 'damping' || key === 'bend') {
       raw[key] = text === '' ? NaN : Number(text);
     } else if (key === 'paused') raw.paused = text === '1' || text === 'true';
-    else raw[key] = text;
+    else if (key === 'seam') {
+      if (text === '1' || text === 'true') raw.seam = true;
+      else if (text === '0' || text === 'false') raw.seam = false;
+      else raw.seam = text;
+    } else raw[key] = text;
   }
   const { value, errors, ok } = validateConfig(raw);
   return { overrides: value, errors, ok };

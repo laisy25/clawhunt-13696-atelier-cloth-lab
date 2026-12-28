@@ -25,6 +25,8 @@
 | B3（F4/F5/F8） | 改滑块、点 Gust、切材质、切视图；运行/暂停对比读数。 | 配置与输出文本同步；Gust 在 0.7 s 处平均 z < −0.05 且随后回落；材质切换不瞬移；读数与 `getStats()` 一致，暂停时不变。 |
 | B4（F6/V） | 1440×900 与 390×844 截图；Grab 拖动、Cut 划线、Pin 点击；读取 `scrollWidth`。 | 视觉项按 rubric V1–V5；Grab 后自由质点移动且夹点不动；Cut 后 `cut>0` 且出现缺口；Pin 计数变化；`scrollWidth ≤ 视口宽`。 |
 | B5（F7/V6） | 暂停时把材质切到 Denim、风调到 12，再执行 Pin 与 Cut；每次捕获 `location.href`、导航回该 URL，比较 hash、时间、active、pins、torn/cut、平均/峰值应变与动能；另在 `?paused=1` 的 t=0 用键盘/鼠标 Pin、键盘 Cut 后重载比较 pins/cut/active/hash；另在 `?t=12&paused=1` 执行 Pin+Cut 后重载比较（覆盖 720 tick 累计 12.000000000000176 的对应处理）；另聚焦 Reset/Gust 按 Space，Tab 到 canvas 用方向键与 Enter 执行三种 Pointer 模式。 | 重载后 hash 与上述读数逐项相同（状态快照精确，含 t=0 与 t=12 的 pin/cut）；URL 含 `state` 快照（可在 `#` fragment）；聚焦按钮的 Space 激活原生按钮（Reset 时间归零、Gust timer>0，不触发全局暂停）；canvas 的键盘抓取/剪断/夹持均生效。 |
+| B6（D4/Seam） | 加载 `?wind=0&t=0.5&paused=1&scene=drape&seed=5`；点 Seam（或按 S）；恢复播放约 0.9 s 后暂停；读取 `seamActive`、`seamGapMean`、按钮 aria-pressed 与 URL；重载 URL。 | 关闭时 seamActive=0；开启后 seamActive=29，gap 从 1.5 明显收紧，按钮 aria-pressed=true，URL 含 `seam=1` 与 `#state`；重载后 seamActive/gap/hash/time 与重载前一致；基础 constraints 仍 4758。 |
+| B7（D1–D9） | `npm run degenerate`、`npm run demo -- --list`、`npm run demo -- --station seam`、`npm run demo -- --all`；按 `ACCEPTANCE-CHECKLIST.md` 检查原 34 条 + D1–D9。 | 6/6 Node 退化站、7 站菜单、跳站/全站可运行；原 34 条与 D1–D9 均有可点检证据；独立 `reference/` 干净环境记录见 `docs/FINAL-ACCEPTANCE.md`。 |
 
 ## 复跑方式
 
@@ -33,6 +35,8 @@ cd reference
 npm test          # Node 20+，零依赖，约 20 s
 npm run verify    # 汇总关键定量结果并写 evidence/verify-results.json
 npm run e2e       # 可选：需要 Node 22+ 与本机 Chrome/Edge；生成截图与 e2e 证据；无 WebSocket/浏览器时写未执行报告并退出码 2
+npm run degenerate  # 6/6 Node 模块退化站（D1–D6）
+npm run demo      # 7 站收官演示菜单（--list / --station / --all）
 npm start         # http://127.0.0.1:4173/
 ```
 

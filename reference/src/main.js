@@ -124,6 +124,8 @@ function syncControls() {
   $('legend').hidden = state.view !== 'strain';
   $('pause').textContent = state.paused ? 'Play' : 'Pause';
   $('pause').setAttribute('aria-pressed', String(state.paused));
+  $('seam').setAttribute('aria-pressed', String(cfg.seam));
+  $('seam').textContent = cfg.seam ? 'Seam on' : 'Seam';
   updatePointerMode();
 }
 
@@ -165,6 +167,7 @@ function updateStats() {
   $('stat-ke').textContent = `${(stats.kineticEnergy * 1000).toFixed(1)} mJ`;
   $('stat-strain').textContent = `${(stats.meanStrain * 100).toFixed(2)}%`;
   $('stat-maxstrain').textContent = `${(stats.maxStrain * 100).toFixed(1)}%`;
+  $('stat-seam').textContent = `${stats.seamGapMean.toFixed(3)} m`;
 }
 
 function updateHash() {
@@ -191,6 +194,7 @@ function syncUrlNow() {
   p.set('view', state.view);
   p.set('mode', state.mode);
   p.set('seed', String(cfg.seed));
+  if (cfg.seam) p.set('seam', '1');
   if (state.paused) p.set('paused', '1');
   let hash = '';
   if (solver.time <= LIMITS.t[1] + 1e-9) {
@@ -350,6 +354,15 @@ $('gust').addEventListener('click', () => {
   syncUrlSoon();
 });
 
+$('seam').addEventListener('click', () => {
+  const on = solver.setSeam(!solver.config.seam);
+  syncControls();
+  updateStats();
+  updateHash();
+  announce(on ? 'Seam closed' : 'Seam opened', 1500);
+  syncUrlSoon();
+});
+
 $('reset').addEventListener('click', () => {
   solver = new ClothSolver(solver.config);
   renderer.setSolver(solver);
@@ -389,6 +402,9 @@ window.addEventListener('keydown', (event) => {
   } else if (key === 'g') {
     event.preventDefault();
     $('gust').click();
+  } else if (key === 's') {
+    event.preventDefault();
+    $('seam').click();
   } else if (key === '1' || key === '2' || key === '3') {
     const view = VIEWS[Number(key) - 1];
     state.view = view;

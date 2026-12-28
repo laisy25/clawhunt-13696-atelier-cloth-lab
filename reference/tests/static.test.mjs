@@ -14,8 +14,8 @@ const read = (rel) => readFileSync(resolve(root, rel), 'utf8');
 const REQUIRED_IDS = [
   'app', 'scene', 'scene-title', 'scene-note', 'hud-fps', 'hud-time', 'hud-verts', 'hud-hash',
   'legend', 'mode-hint', 'scene-select', 'wind', 'wind-out', 'gravity', 'gravity-out',
-  'damping', 'damping-out', 'bend', 'bend-out', 'pause', 'gust', 'reset',
-  'stat-edges', 'stat-pins', 'stat-tears', 'stat-ke', 'stat-strain', 'stat-maxstrain', 'status'
+  'damping', 'damping-out', 'bend', 'bend-out', 'pause', 'gust', 'seam', 'reset',
+  'stat-edges', 'stat-pins', 'stat-tears', 'stat-ke', 'stat-strain', 'stat-maxstrain', 'stat-seam', 'status'
 ];
 
 test('index.html has the required, unique element ids', () => {
@@ -68,6 +68,8 @@ test('the reference has zero runtime dependencies and no network fetches', () =>
   assert.match(pkg.scripts.start, /serve\.mjs/);
   assert.match(pkg.scripts.test, /node --test/);
   assert.match(pkg.scripts.verify, /verify\.mjs/);
+  assert.match(pkg.scripts.degenerate, /degenerate\.mjs/);
+  assert.match(pkg.scripts.demo, /demo\.mjs/);
 
   const files = ['index.html', 'styles.css', 'src/main.js', 'src/config.js', 'src/renderer.js', 'src/sim/cloth.js', 'src/snapshot.js'];
   for (const file of files) {
@@ -90,7 +92,7 @@ test('application module wires the solver, renderer and all controls', () => {
   for (const token of [
     'new ClothSolver', 'new Renderer', 'buildConfig', 'parseParams', 'requestAnimationFrame',
     'pointerdown', 'pointermove', 'pointerup', 'stateHash', 'setMaterial', 'setBend',
-    'togglePin', 'setGrab', 'collectGrab', 'cutAt', 'triggerGust', 'matchMedia',
+    'togglePin', 'setGrab', 'collectGrab', 'cutAt', 'triggerGust', 'setSeam', 'matchMedia',
     'restoreState', 'encodeState', "tag === 'BUTTON'", 'keyboardActivate'
   ]) {
     assert.ok(main.includes(token), `main.js should use ${token}`);
@@ -110,7 +112,7 @@ test('styles define a desktop grid, a mobile breakpoint and focus states', () =>
 });
 
 test('package documentation and verification scripts are present', () => {
-  for (const file of ['README.md', 'scripts/verify.mjs', 'scripts/serve.mjs']) {
+  for (const file of ['README.md', 'scripts/verify.mjs', 'scripts/serve.mjs', 'scripts/degenerate.mjs', 'scripts/demo.mjs']) {
     assert.ok(existsSync(resolve(root, file)), `missing ${file}`);
   }
   if (HAS_PACKAGE) {
@@ -132,7 +134,8 @@ test('task package inputs, rubric and request live in the expected tree', {
   for (const file of [
     'original-request.md', 'rubric.md', 'rubric.json',
     'inputs/README.md', 'inputs/design-mock.svg', 'inputs/fabric-library.json',
-    'inputs/scene-presets.json', 'inputs/acceptance-cases.md', 'inputs/source-project.md'
+    'inputs/scene-presets.json', 'inputs/seam-params.json', 'inputs/acceptance-cases.md',
+    'inputs/source-project.md', 'inputs/final-acceptance.md'
   ]) {
     const full = resolve(taskRoot, file);
     assert.ok(existsSync(full) && statSync(full).isFile(), `missing task/${file}`);

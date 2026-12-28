@@ -13,7 +13,7 @@ bundled or copied. Source facts, commit and mapping: [`../task/inputs/source-pro
 
 - 841–943 particles, 4,758–5,340 distance constraints, 6 substeps × 4 XPBD iterations per 1/60 s frame.
 - Structural (stretch), shear and bending constraints; analytic sphere + floor collisions with friction.
-- Seeded wind field, 1.4 s gust pulse, tension-based tearing, local cutting, fixed-patch grabbing and pinning.
+- Seeded wind field, 1.4 s gust pulse, tension-based tearing, local cutting, fixed-patch grabbing, pinning and a live side-seam toggle.
 - Canvas 2D software renderer (no WebGL, no textures, no fonts or images from the network).
 - Reproducible paused frames through URL parameters and exact `#state=` snapshots; 8-hex state hash.
 - Node-only test and verification suites; an optional CDP browser check (Chrome/Edge).
@@ -30,11 +30,20 @@ unavailable it writes a `skipped=true` not-run report and exits with code **2**
 npm start        # http://127.0.0.1:4173/   (PORT=xxxx node scripts/serve.mjs to change)
 npm test         # Node test runner, no browser needed
 npm run verify   # quantitative acceptance cases -> evidence/verify-results.json
+npm run degenerate  # module degenerate validation (D1–D6) -> console
+npm run demo     # finale station menu; `npm run demo -- --station seam` jumps
 npm run e2e      # optional: needs Node 22+ and local Chrome/Edge, writes docs/screenshots + evidence/e2e-results.json
 ```
 
 The page is static; `scripts/serve.mjs` exists only because ES modules cannot be
 imported from `file://`. Any static file server works.
+
+The final-exploration stations map to the supplemental acceptance checklist:
+`npm run degenerate` runs the module cases (D1–D6), `npm run demo` opens the
+jump-to-station menu, and the delivery package root has
+[`../docs/FINAL-ACCEPTANCE.md`](../docs/FINAL-ACCEPTANCE.md),
+[`../ACCEPTANCE-CHECKLIST.md`](../ACCEPTANCE-CHECKLIST.md) and
+[`../PREVIEW.md`](../PREVIEW.md).
 
 ## What to look at
 
@@ -54,8 +63,9 @@ square clipped at three points, pushed by a 6 m/s wind onto a 0.55 m sphere.
 | Pause / Play | Freezes the fixed-step simulation; focus, camera and chips stay interactive. |
 | Gust | Adds a 1.4 s smooth +6 m/s pulse. If paused, it resumes playback. |
 | Reset | Rebuilds the current scene with the current slider values and returns to t=0. |
+| Seam | Toggles the side seam: pairs left/right boundary particles row-by-row into a tube. Off is a no-op; on closes the gap, with `Seam gap` shown in the panel. `S` toggles it. |
 
-Keyboard: `Space` pause, `R` reset, `G` gust, `1`/`2`/`3` view, `M` toggle fabric.
+Keyboard: `Space` pause, `R` reset, `G` gust, `S` seam, `1`/`2`/`3` view, `M` toggle fabric.
 Range inputs keep their native arrow-key behaviour. Tab to the canvas (it has
 `tabindex="0"` and a focus ring): arrow keys move a keyboard cursor, Enter acts in
 the current Pointer mode (Grab starts/releases, Cut cuts at the cursor, Pin toggles
@@ -84,10 +94,11 @@ parameter set is shown below (the state snapshot is appended as a fragment):
 | `wind`, `gravity`, `damping`, `bend` | numbers in the slider ranges | Override preset values; values outside the range are rejected by the URL validator and ignored (the app reports how many parameters were ignored). |
 | `view` | `shaded` \| `strain` \| `wire` | Overrides the preset view. |
 | `mode` | `grab` \| `cut` \| `pin` | Initial pointer mode. |
+| `seam` | `1` | Enables the side seam (left/right edge pair constraints). Omitted = off. |
 | `seed` | integer 0…2,147,483,647 | Wind phase seed. Same seed + same steps = identical state. |
 | `t` | 0…12 seconds | Fast-forwards `t` seconds from rest before the first painted frame. Ignored when a valid `state` snapshot is present. |
 | `paused` | `1` | Leaves the app paused after fast-forward. `prefers-reduced-motion: reduce` also starts paused when `paused` is absent. |
-| `state` | fragment `#state=<base64url>` | Exact snapshot written after control/interaction changes: simulation time, gust timer, torn/cut counters, all positions and velocities (Float64), active constraints and pins. Reloading restores the same hash and readouts. It is written at t=0 as well (needed for `?paused=1` or reduced-motion auto-pause pin/cut), and up to the 12 s endpoint (the condition allows 1e-9 for 720 ticks accumulating 12.000000000000176); it is omitted above that. The snapshot is in the fragment so it is not sent to the HTTP server; it can be tens of KB long. |
+| `state` | fragment `#state=<base64url>` | Exact snapshot written after control/interaction changes: simulation time, gust timer, torn/cut counters, all positions and velocities (Float64), active constraints and pins. Reloading restores the same hash and readouts. It is written at t=0 as well (needed for `?paused=1` or reduced-motion auto-pause pin/cut), and up to the 12 s endpoint (the condition allows 1e-9 for 720 ticks accumulating 12.000000000000176); it is omitted above that. `seam` is a URL boolean and seam pairs are rebuilt from it. The snapshot is in the fragment so it is not sent to the HTTP server; it can be tens of KB long. |
 
 After any control change the app writes the current state back with
 `history.replaceState` (debounced 180 ms). A `?t=...`-only URL is deterministic
@@ -111,6 +122,12 @@ Node and in the browser. `src/config.js` builds validated configs.
   Stretch compliance is 0 (inextensible); shear compliance comes from the fabric
   library (0.8 m/N silk, 0.30 m/N denim); bending compliance is the fabric value ×
   the Flex multiplier.
+- **Seam**: a separate list pairs `(0, r)` with `(cols, r)` for every row with
+  rest 0.02 m and compliance 0.12 m/N (`task/inputs/seam-params.json`). It is
+  not part of the regular constraint list, so turning the seam off leaves the
+  base constraint count and hash unchanged; it is solved inside the same XPBD
+  iterations when `seam=1`. Metrics: `seamActive`, `seamPairs`, `seamGapMean`,
+  `seamGapMax`; canonical formulas are in [`docs/METRICS.md`](docs/METRICS.md).
 - **Step**: fixed `dt = 1/60 s`; 6 substeps per tick; 4 Gauss-Seidel XPBD iterations
   per substep. Semi-implicit prediction: `v ← (v + a·h)·exp(-damping·h)`, then
   `p ← p + v·h`; constraints project positions; `v ← (p - p_prev)/h` at the end.
@@ -163,11 +180,11 @@ npm test
 ```
 
 Runs the Node test runner over `tests/`: config/input sync, solver invariants,
-snapshot codec, and static/accessibility/task-tree checks. No browser or network
-needed. Inside the full package the suite also asserts that `src/config.js`
-matches `task/inputs/*.json` and that the task tree exists; when `reference/` is
-copied out on its own those two package-level checks are skipped, so the
-reference still runs as a standalone app and test suite.
+snapshot codec, seam module, and static/accessibility/task-tree checks. No
+browser or network needed. Inside the full package the suite also asserts that
+`src/config.js` matches `task/inputs/*.json` and that the task tree exists; when
+`reference/` is copied out on its own those two package-level checks are skipped,
+so the reference still runs as a standalone app and test suite.
 
 Covered solver invariants: free-fall closed form with substeps = 1, pinned
 invariance, 30%→recovered strip, exponential velocity damping, sphere/floor
@@ -176,7 +193,9 @@ determinism/seed/chunking, gust envelope, tension tearing, cut count, fixed-set
 grab, pin toggling, bending stiffness vs Flex, material-switch invariants,
 five-second stability of all three presets, strain-readout consistency, and an
 exact state-snapshot round-trip (positions, velocities, active edges, pins,
-time, gust phase, material switch, torn/cut counters, topology rejection).
+time, gust phase, material switch, torn/cut counters, topology rejection). The
+seam tests cover off-is-a-no-op, on-closes-gap, live toggle, and that the regular
+constraint count remains 4,758.
 
 ### Quantitative verification (`npm run verify`)
 
@@ -208,16 +227,16 @@ independent of the test runner and the browser.
 ### Browser checks (`npm run e2e`)
 
 `scripts/e2e.mjs` starts the static server, launches headless Chrome/Edge via the
-DevTools Protocol and checks 28 items (layout at 1440×900, strain/wire views,
+DevTools Protocol and checks 30 items (layout at 1440×900, strain/wire views,
 Banner/Denim grid, mobile 390×844 overflow + reachability, pause/play, sliders,
 radio groups, scene + reset, gust, identical URL hash, reduced-motion pause, real
 pointer drags for Grab/Cut/Pin, Space on focused Reset/Gust, keyboard canvas
 pin/cut/grab with arrows and Enter, exact reloads of material/wind/pin/cut state
 snapshots, t=0 paused keyboard/mouse pin and keyboard cut snapshots, the t=12
-endpoint after 720 Float64-accumulated ticks, and zero runtime errors / remote
-requests).
+endpoint after 720 Float64-accumulated ticks, seam button/state/reload, and zero
+runtime errors / remote requests).
 
-Latest result: **28/28 PASS** (headless Chrome on Windows, Node 24). Outputs:
+Latest result: **30/30 PASS** (headless Chrome on Windows, Node 24). Outputs:
 `docs/screenshots/desktop.png`, `strain.png`, `wire.png`, `banner.png`,
 `mobile.png` and `evidence/e2e-results.json`. Set `CHROME=/path/to/chrome` if the
 browser is not in a standard location; when no browser (or no global WebSocket)
@@ -234,7 +253,8 @@ and `verify` only need Node 20+ and remain the primary clean-environment gates.
 - Performance is measured only as Node solver timing (~6–8 ms/frame for the
   28×28 drape on the verification machine). No formal 60 fps guarantee is made
   across devices; the loop caps catch-up at 4 ticks per frame.
-- No self-collision, cloth-cloth collision, sewing patterns, offline baking, CAD
+- No self-collision, cloth-cloth collision, garment patterns/multi-panel cutting
+  or industrial sewing (the basic side seam is included), offline baking, CAD
   accuracy, real fabric parameter fitting, backend or accounts.
 
 ## Files
@@ -247,10 +267,13 @@ src/sim/cloth.js    XPBD solver (Node + browser, no DOM)
 src/renderer.js     Canvas 2D renderer
 src/snapshot.js     exact state codec for #state= URL snapshots
 src/main.js         boot, UI wiring, fixed-step loop, pointer/keyboard, URL sync
-tests/              node:test suites (config, solver, snapshot codec, static/task tree)
+tests/              node:test suites (config, solver, snapshot codec, seam, static/task tree)
 scripts/serve.mjs   static server (zero deps)
 scripts/verify.mjs  quantitative acceptance run -> evidence/verify-results.json
+scripts/degenerate.mjs  module degenerate validation (D1–D6) and stations
+scripts/demo.mjs    finale station menu / jump-to-station demo
 scripts/e2e.mjs     optional Chrome DevTools browser run -> evidence/e2e-results.json
+docs/METRICS.md     canonical metric definitions and seam module
 evidence/           machine-readable verification output
 ```
 
@@ -272,14 +295,15 @@ attribution notices are included with the package.
 ## Scope and limitations
 
 In scope: the interactive lab described above, three presets, Silk/Denim, three
-views, Grab/Cut/Pin, seeded wind/gust, analytic sphere/floor collision, tension
-tearing, URL reproducibility, Node tests/verify and the browser e2e check.
+views, Grab/Cut/Pin, a live side seam, seeded wind/gust, analytic sphere/floor
+collision, tension tearing, URL reproducibility, Node tests/verify, the
+degenerate/finale demo, and the browser e2e check.
 
-Out of scope: self-collision, cloth-cloth collision, garment sewing/patterns,
-persistent state, export/import of arbitrary meshes, backend/accounts, native
-apps, offline render/bake, production CAD accuracy, and physically measured
-fabric parameters. The material values are authored for the demo and must not be
-read as textile test data.
+Out of scope: self-collision, cloth-cloth collision, garment patterns/multi-panel
+cutting or industrial sewing, persistent state, export/import of arbitrary
+meshes, backend/accounts, native apps, offline render/bake, production CAD
+accuracy, and physically measured fabric parameters. The material values are
+authored for the demo and must not be read as textile test data.
 
 Revision boundary: the offer includes up to three acceptance revision rounds;
 new physics features, scenes, backends or platforms are re-scoped.

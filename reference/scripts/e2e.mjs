@@ -663,6 +663,37 @@ try {
     stateKeys.every((key) => t12Before[key] === t12After[key]) && hasErrors(),
     { pinsBefore: t12PinsBefore, pinsAfter: t12Pins, urlHasState: t12Url.includes('state='), urlLength: t12Url.length, before: t12Before, after: t12After, errors: runtimeErrors.concat(consoleErrors) });
 
+  await navigate(`${base}/?wind=0&t=0.5&paused=1&scene=drape&seed=5`);
+  const seamBefore = await statsNow();
+  await evaluate("document.getElementById('seam').click()");
+  await sleep(250);
+  const seamOn = await json('({ pressed: document.getElementById("seam").getAttribute("aria-pressed"), active: window.__clothLab.solver.seamActiveCount(), readout: document.getElementById("stat-seam").textContent, gap: window.__clothLab.solver.getStats().seamGapMean })');
+  await evaluate("document.getElementById('pause').click()");
+  await sleep(900);
+  await evaluate("document.getElementById('pause').click()");
+  await sleep(300);
+  const seamAfter = await statsNow();
+  const seamUrl = await evaluate('location.href');
+  check('E29', 'Seam button closes the side seam and writes seam URL state',
+    seamBefore.seamActive === 0 && seamOn.pressed === 'true' && seamOn.active === 29 &&
+    seamAfter.seamActive === 29 && seamAfter.seamGapMean < seamBefore.seamGapMean * 0.8 &&
+    seamUrl.includes('seam=1') && seamUrl.includes('state=') &&
+    /Seam/.test(seamOn.readout) === false && /m$/.test(seamOn.readout) && hasErrors(),
+    { before: { gap: seamBefore.seamGapMean, active: seamBefore.seamActive }, on: seamOn, after: { gap: seamAfter.seamGapMean, active: seamAfter.seamActive }, urlHasSeam: seamUrl.includes('seam=1'), urlLength: seamUrl.length, errors: runtimeErrors.concat(consoleErrors) });
+
+  const seamReloadUrl = await evaluate('location.href');
+  const seamReloadBefore = await statsNow();
+  await navigate(seamReloadUrl);
+  const seamReloadAfter = await statsNow();
+  check('E30', 'Seam state snapshot reloads with the same seam module metrics',
+    seamReloadUrl.includes('seam=1') && seamReloadUrl.includes('state=') &&
+    seamReloadAfter.seamActive === seamReloadBefore.seamActive &&
+    seamReloadAfter.seamGapMean === seamReloadBefore.seamGapMean &&
+    seamReloadAfter.seamGapMax === seamReloadBefore.seamGapMax &&
+    seamReloadAfter.hash === seamReloadBefore.hash &&
+    seamReloadAfter.time === seamReloadBefore.time && hasErrors(),
+    { urlHasSeam: seamReloadUrl.includes('seam=1'), urlHasState: seamReloadUrl.includes('state='), before: { hash: seamReloadBefore.hash, gap: seamReloadBefore.seamGapMean, active: seamReloadBefore.seamActive }, after: { hash: seamReloadAfter.hash, gap: seamReloadAfter.seamGapMean, active: seamReloadAfter.seamActive }, errors: runtimeErrors.concat(consoleErrors) });
+
   const failed = checks.filter((c) => !c.pass);
   exitCode = failed.length ? 1 : 0;
   const report = {

@@ -13,6 +13,8 @@ LICENSE-CODE.txt                本单原创代码 MIT
 LICENSE-DOCS.md                 本单原创文档/数据/设计 CC BY 4.0（说明）
 LICENSE-CC-BY-4.0.txt           CC BY 4.0 法律文本全文
 LICENSE-PBD.txt                 来源项目 PositionBasedDynamics 的 MIT 许可（第三方署名）
+PREVIEW.md                      公开运行预览入口、预览日期/构建
+ACCEPTANCE-CHECKLIST.md         原 34 条 + D1–D9 的逐项验收复选框
 
 task/
   original-request.md           原始需求（四轮演进：物理 → 交互 → 可复现 → 视觉/交付）
@@ -22,29 +24,35 @@ task/
     design-mock.svg             1440×900 视觉方向稿（原创 SVG，无外链）
     fabric-library.json         Silk / Denim 合成参数 + Flex 映射
     scene-presets.json          Drape / Banner / Stress 三预设
-    acceptance-cases.md         A1–A14 / B1–B4 可执行验收用例
+    seam-params.json            侧缝（缝合）配对、rest 与 compliance
+    acceptance-cases.md         A1–A14 / B1–B7 / D1–D9 可执行验收用例
+    final-acceptance.md         2026-12-28 追加的 D1–D9 收官验收口径
   rubric.md                     34 条是/否 rubric 的可读版
   rubric.json                   机器可读版（19 条关键项，通过规则）
 
 reference/
   README.md                     参考成品说明、架构、URL 参数、实测数字、限制
-  package.json                  零依赖；start / test / verify / e2e
+  docs/METRICS.md               五模块统一指标与退化口径
+  package.json                  零依赖；start / test / verify / degenerate / demo / e2e
   index.html, styles.css        页面与视觉
-  src/config.js                 面料/场景常量、校验、URL 解析
-  src/sim/cloth.js              XPBD 求解器（Node 与浏览器共用，无 DOM）
+  src/config.js                 面料/场景/侧缝常量、校验、URL 解析
+  src/sim/cloth.js              XPBD 求解器（含侧缝模块；Node 与浏览器共用，无 DOM）
   src/renderer.js               Canvas 2D 渲染（无 WebGL/外部素材）
   src/main.js                   启动、控件、固定步进循环、指针/键盘、URL 同步
   src/snapshot.js               精确状态快照编解码（#state= URL）
-  tests/                        node:test：config、solver、静态/可访问性/题包树
+  tests/                        node:test：config、solver、seam、snapshot、静态/题包树
   scripts/serve.mjs             零依赖静态服务器
   scripts/verify.mjs            定量验收 → evidence/verify-results.json
-  scripts/e2e.mjs               可选 Chrome DevTools 浏览器检查（28 项）
+  scripts/degenerate.mjs        模块退化验证（D1–D6）与站点
+  scripts/demo.mjs              收官演示菜单 / 跳站
+  scripts/e2e.mjs               可选 Chrome DevTools 浏览器检查（30 项）
   evidence/                     verify / e2e 的机器可读结果
 
 docs/
   verification-report.md        实测报告（命令、数字、截图清单、未验证项）
-  TRACEABILITY.md               5 条买方验收标准 + 34 条 rubric → 证据/检查
-  e2e-results.json              浏览器检查结果（28/28）
+  TRACEABILITY.md               5 条买方验收标准 + 34 条 rubric + D1–D9 → 证据/检查
+  FINAL-ACCEPTANCE.md           收官补充 D1–D9 的验收映射与干净环境记录
+  e2e-results.json              浏览器检查结果（30/30）
   SHA256SUMS.txt                包内文件 SHA-256
   screenshots/                  desktop / strain / wire / banner / mobile
 ```
@@ -54,26 +62,28 @@ docs/
 | 买方标准 | 交付与结果 | 复核入口 |
 |---|---|---|
 | 1. 四部分齐全、同一目录/仓库 | `task/`（需求、inputs、rubric）+ `reference/`（完整可运行实现、测试、验证）+ 文档与证据；README 为总索引 | 本文件目录树；`docs/TRACEABILITY.md` |
-| 2. 干净环境可启动、与需求逐条对应、达可交付水准 | 零依赖；`npm test` **33/33**；`npm run verify` **17/17**；`npm run e2e` **28/28**（Chrome headless）；默认 Drape 在 1440×900 与 390×844 渲染；`?t=2.5&paused=1` 重放、控件/交互后（含 t=0 pin/cut）`#state=` 快照 reload 得到相同 hash/读数 | 下文「复跑」；`reference/README.md`；`docs/verification-report.md` |
+| 2. 干净环境可启动、与需求逐条对应、达可交付水准 | 零依赖；`npm test` **37/37**；`npm run verify` **17/17**；`npm run e2e` **30/30**（Chrome headless）；`npm run degenerate` 6/6 模块站；默认 Drape 在 1440×900 与 390×844 渲染；`?t=2.5&paused=1` 重放、控件/交互后（含 t=0、t=12 边界与 seam）`#state=` 快照 reload 得到相同 hash/读数 | 下文「复跑」；`reference/README.md`；`docs/verification-report.md`；`docs/FINAL-ACCEPTANCE.md` |
 | 3. rubric 对视觉/功能/定量各有是/否条件 | 34 条（V7 + F8 + Q14 + S5），其中 19 条关键项；每条含可观察条件与检查方法；通过规则：关键项全「是」且 ≥31/34 | `task/rubric.md`、`task/rubric.json`；逐项证据 `docs/TRACEABILITY.md` |
-| 4. 素材来源与授权覆盖训练、允许改写 | 来源路径：真实公开项目 PositionBasedDynamics（Jan Bender；MIT；commit 可查）的 Web 教学化改编；Web 改编/三场景/面料表/设计/参考实现/测试/文档为本单 AI 代理编写并披露；原创代码 MIT、文档/数据/设计 CC BY 4.0、源项目 MIT 许可随包；依许可条款可用于训练/评测/改写（原文未逐字列明 AI 训练，未单独书面授权/豁免）；无真实数据/凭证/PII | `SOURCES_AND_LICENSES.md`、`task/inputs/source-project.md`、`LICENSE-PBD.txt`、`LICENSE-CODE.txt`、`LICENSE-DOCS.md`、`LICENSE-CC-BY-4.0.txt` |
+| 4. 素材来源与授权覆盖训练、允许改写 | 来源路径：真实公开项目 PositionBasedDynamics（Jan Bender；MIT；commit 可查）的 Web 教学化改编；Web 改编/三场景/面料表/侧缝参数/设计/参考实现/测试/文档为本单 AI 代理编写并披露；原创代码 MIT、文档/数据/设计 CC BY 4.0、源项目 MIT 许可随包；依许可条款可用于训练/评测/改写（原文未逐字列明 AI 训练，未单独书面授权/豁免）；无真实数据/凭证/PII | `SOURCES_AND_LICENSES.md`、`task/inputs/source-project.md`、`LICENSE-PBD.txt`、`LICENSE-CODE.txt`、`LICENSE-DOCS.md`、`LICENSE-CC-BY-4.0.txt` |
 | 5. 属于指定场景/题型、不与其他单重复 | 布料模拟（XPBD）· 物理与工程仿真 · 专家；PBD 来源项目的 Web 改编 + 本单原创场景/数据/代码；本地可检索的 670 条历史题目索引按 `布料/cloth/XPBD/fabric/textile/织物/服装` 检索 0 匹配 | `docs/TRACEABILITY.md` 的 S4；`reference/README.md` |
+| 6. 收官综合探索（2026-12-28 追加） | 基础侧缝（seam）模块、五模块退化验证、统一指标；`npm run degenerate` 6/6、`npm run demo` 7 站、`ACCEPTANCE-CHECKLIST.md` 全覆盖；公开预览入口见 `PREVIEW.md` | `docs/FINAL-ACCEPTANCE.md`、`task/inputs/final-acceptance.md` |
 
 ## 来源项目与改编（真实项目 / 真实作者）
 
 - **来源项目**：PositionBasedDynamics — https://github.com/InteractiveComputerGraphics/PositionBasedDynamics ，作者 **Jan Bender**（公开的计算机图形学研究者/工程师），**MIT**（LICENSE 原文 "Copyright (c) 2015-present, PositionBasedDynamics contributors"）；核查 commit `f8bf0670f95d94cd3231fedc3777c193dc369e02`（master，2026-12-22）。项目自 2015 年持续维护，含 `Demos/ClothDemo`、PBD/XPBD 约束、子步进与交互演示。
-- **本题的改编**：把 PBD ClothDemo 的规则布料网格、固定质点、刚度/弯曲选择与 XPBD 子步进，改为浏览器里的 Web 教学 Lab（28×28/40×22、Silk/Denim、Flex、三视图、Grab/Cut/Pin、风/碰撞/撕裂、确定性 URL 与定量测试）。原项目为 C++/OpenGL/imgui，本项目为独立 JavaScript/Canvas 实现；**没有复制**源项目源码、图片或依赖。
+- **本题的改编**：把 PBD ClothDemo 的规则布料网格、固定质点、刚度/弯曲选择与 XPBD 子步进，改为浏览器里的 Web 教学 Lab（28×28/40×22、Silk/Denim、Flex、三视图、Grab/Cut/Pin、侧缝、风/碰撞/撕裂、确定性 URL 与定量测试）。原项目为 C++/OpenGL/imgui，本项目为独立 JavaScript/Canvas 实现；**没有复制**源项目源码、图片或依赖。
 - **作者披露**：原项目作者为真实从业者/研究者，但**未参与本单**的 Web 改编、验收或背书；本单的改编、实现、测试与文档由 AI 编码代理完成（已披露）。题面中的工作室/委托场景为合成展示语境。详见 `task/inputs/source-project.md`。
 
 ## 参考成品是什么
 
 一个零依赖网页：左舞台 + 右侧 392 px 控制面板（移动端上下堆叠）。
 
-- **物理**：28×28 或 40×22 网格；结构/剪切/弯曲距离约束；固定 1/60 s × 6 子步 × 4 次 XPBD 迭代；半隐式欧拉；球体与地面解析碰撞 + 摩擦；张力超过 `breakForce` 的结构边撕裂；局部剪断；抓取用固定质点集 + 阻尼弹簧；Gust 为 1.4 s、+6 m/s 的平滑脉冲；种子化风场，风为 0 时关闭气动耦合。
+- **物理**：28×28 或 40×22 网格；结构/剪切/弯曲距离约束；固定 1/60 s × 6 子步 × 4 次 XPBD 迭代；半隐式欧拉；球体与地面解析碰撞 + 摩擦；张力超过 `breakForce` 的结构边撕裂；局部剪断；抓取用固定质点集 + 阻尼弹簧；Gust 为 1.4 s、+6 m/s 的平滑脉冲；种子化风场，风为 0 时关闭气动耦合；侧缝模块在左右边界逐行配对（rest 0.02 m、compliance 0.12 m/N），关闭时不改变基础约束。
 - **三个预设**：Drape（Silk，3 夹点，球体）、Wind Banner（Denim，11 夹点，无球体）、Corner Stress（Silk，四角固定，默认 Strain 视图）。
-- **界面**：Wind / Gravity / Damping / Flex 滑块；Fabric、View（Shaded/Strain/Wire）、Pointer（Grab/Cut/Pin）；Pause/Gust/Reset；实时读数（active edges、pins、torn/cut、动能、平均/峰值应变）；HUD 显示 FPS、时间、顶点数、8 位状态 hash。
-- **可复现**：URL 支持 `scene/material/wind/gravity/damping/bend/view/mode/seed/t/paused`；`?t=2.5&paused=1` 定格同一帧；同一 URL 两次加载 hash 相同；`t` 上限 12 s。
-- **无障碍**：语义化 label/output/radiogroup、canvas `role=img` + `aria-label` + `tabindex="0"`、状态区 `aria-live`、可见焦点环、键盘快捷键（Space/R/G/1–3/M）、`prefers-reduced-motion` 默认暂停。Tab 到 canvas 后方向键移动指针、Enter 执行 Grab/Cut/Pin、Esc 释放抓取；聚焦按钮的 Space/Enter 不被全局快捷键抢占（Reset/Gust 的 Space 激活原生按钮），输入控件保留原生按键。
+- **缝合（侧缝）**：`Seam` 按钮 / `S` / `?seam=1` 把左右边界逐行配对；默认关闭时与基础布料完全一致；开启后缝隙收紧，面板显示 `Seam gap`；基础 constraints 计数不变。
+- **界面**：Wind / Gravity / Damping / Flex 滑块；Fabric、View（Shaded/Strain/Wire）、Pointer（Grab/Cut/Pin）；Pause/Gust/Seam/Reset；实时读数（active edges、pins、torn/cut、动能、平均/峰值应变、Seam gap）；HUD 显示 FPS、时间、顶点数、8 位状态 hash。
+- **可复现**：URL 支持 `scene/material/wind/gravity/damping/bend/view/mode/seed/t/paused/seam`；`?t=2.5&paused=1` 定格同一帧；同一 URL 两次加载 hash 相同；`t` 上限 12 s。
+- **无障碍**：语义化 label/output/radiogroup、canvas `role=img` + `aria-label` + `tabindex="0"`、状态区 `aria-live`、可见焦点环、键盘快捷键（Space/R/G/S/1–3/M）、`prefers-reduced-motion` 默认暂停。Tab 到 canvas 后方向键移动指针、Enter 执行 Grab/Cut/Pin、Esc 释放抓取；聚焦按钮的 Space/Enter 不被全局快捷键抢占（Reset/Gust 的 Space 激活原生按钮），输入控件保留原生按键。
 
 ## 已实测的关键数字
 
@@ -97,14 +107,15 @@ docs/
 | Gust（风 0 起） | 0.7 s 时平均 z −0.23489 m；再过 1 s timer = 0 |
 | 预设计数 | 顶点/约束：841/4758、943/5340、841/4758 |
 
-浏览器侧 `npm run e2e` 28/28：1440×900 布局与控件可见、Drape `t=2.5`、Strain/Wire、Banner/Denim 网格、390×844 无横向溢出、暂停/继续、四个滑块、单选组、场景切换/重置、Gust、同 URL 同 hash、reduced-motion 默认暂停、真实鼠标 Grab/Cut/Pin、聚焦按钮 Space、canvas 键盘 Grab/Cut/Pin、材质/风/pin/cut 快照 reload 精确复现、t=0 键盘/鼠标 pin 与键盘 cut 快照、t=12 边界 pin/cut 快照、无运行时错误与远程请求。截图在 `docs/screenshots/`（`desktop.png` 1440×900、`strain.png`、`wire.png`、`banner.png`、`mobile.png` 780×1688＝390×844@2x）。
+浏览器侧 `npm run e2e` 30/30：1440×900 布局与控件可见、Drape `t=2.5`、Strain/Wire、Banner/Denim 网格、390×844 无横向溢出、暂停/继续、四个滑块、单选组、场景切换/重置、Gust、同 URL 同 hash、reduced-motion 默认暂停、真实鼠标 Grab/Cut/Pin、聚焦按钮 Space、canvas 键盘 Grab/Cut/Pin、材质/风/pin/cut 快照 reload 精确复现、t=0 键盘/鼠标 pin 与键盘 cut 快照、t=12 边界 pin/cut 快照、Seam 按钮与 seam 状态重载、无运行时错误与远程请求。截图在 `docs/screenshots/`（`desktop.png` 1440×900、`strain.png`、`wire.png`、`banner.png`、`mobile.png` 780×1688＝390×844@2x）。
 
 ## 复跑（5 分钟）
 
 ```bash
 cd reference
-npm test          # 33/33；Node 20+；约 19 s
+npm test          # 37/37；Node 20+；约 19 s
 npm run verify    # 17/17；写 evidence/verify-results.json
+npm run degenerate  # 6/6；五模块退化验证 D1–D6
 npm start         # http://127.0.0.1:4173/ ；可用 PORT=xxxx 改端口
 # 浏览器打开：
 #   http://127.0.0.1:4173/?t=2.5&paused=1
@@ -112,6 +123,9 @@ npm start         # http://127.0.0.1:4173/ ；可用 PORT=xxxx 改端口
 #   http://127.0.0.1:4173/?view=strain&t=2.5&paused=1
 #   http://127.0.0.1:4173/?view=wire&t=2.5&paused=1
 npm run e2e       # 可选；需 Node 22+ 与 Chrome/Edge；重写截图与 evidence/e2e-results.json
+npm run demo      # 收官站点菜单；npm run demo -- --station seam 跳站深挖
+npm run demo -- --list   # 站点表
+npm run demo -- --all    # 非交互跑全部站点
 ```
 
 干净环境：把 `project/` 复制到空目录，不需要 `npm install`；`reference/` 的 `package.json` 没有依赖字段。`npm run e2e` 可用 `CHROME=/path/to/chrome` 指定浏览器，并要求 Node 22+（内置 WebSocket）；找不到浏览器/WebSocket 时写 `skipped=true` 的“未执行”报告并以退出码 2 结束（不伪装通过）。主验收门槛是 Node 20+ 的 `npm test` 与 `npm run verify`。
@@ -127,14 +141,14 @@ npm run e2e       # 可选；需 Node 22+ 与 Chrome/Edge；重写截图与 evid
 
 ## 验证状态（如实区分）
 
-- **已实测**：上面列出的 Node 测试（33）、verify 17 项、Chrome headless e2e 28 项、5 张截图；运行环境 Windows + Node 24 + 本机 Chrome。`reference/evidence/*.json` 是当前版本的机器输出。
+- **已实测**：上面列出的 Node 测试（37）、verify 17 项、Chrome headless e2e 30 项、degenerate 6/6、5 张截图；运行环境 Windows + Node 24 + 本机 Chrome。`reference/evidence/*.json` 是当前版本的机器输出。
 - **自评**：V1–V7 视觉/可访问性项由交付方对照设计稿与截图检查；没有人类设计专家或第三方验收签署。
 - **未验证**：Firefox/Safari、真实移动设备、不同 GPU/刷新率下的性能、长期（>5 s）激进的撕裂/剪切组合、真实面料参数标定；`npm run e2e` 需要 Node 22+ 的全局 WebSocket 与 Chrome/Edge，缺失时写 `skipped=true` 的未执行报告并以退出码 2 结束（不会记作通过）。
 - 所有数值是交付方自测，不是第三方认证；评审可在干净环境复跑。
 
 ## 范围与修改边界
 
-不在范围内：自碰撞、布-布碰撞、服装版型/缝制、离线烘焙/渲染、真实面料测量与参数辨识、生产级 CAD 精度、后端/账号、原生端、多用户协作。当前实现是实时交互演示与评测参考，不是生产布料 CAD。
+不在范围内：自碰撞、布-布碰撞、服装版型/多片裁片及工业缝制、离线烘焙/渲染、真实面料测量与参数辨识、生产级 CAD 精度、后端/账号、原生端、多用户协作。基础侧缝（side seam）已纳入本单。当前实现是实时交互演示与评测参考，不是生产布料 CAD。
 
 验收窗口内最多 3 轮修订；新增物理项、场景、平台、后端或超出上述范围的需求另行估算。范围与许可细节见 `SOURCES_AND_LICENSES.md`。
 

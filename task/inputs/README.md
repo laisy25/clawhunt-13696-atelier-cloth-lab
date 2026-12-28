@@ -9,12 +9,15 @@
 | `fabric-library.json` | 面料数据表 | Silk / Denim 的 `arealMass`（kg/m²）、`shearCompliance`（m/N）、`bendCompliance`（m/N，Flex 50% 基准）、`aero`（1/s）、`breakForce`（N/结构边）、`color`、`sheen`、`fault`；`flexScale` 给出 0%→×0.25、50%→×1、100%→×4 的指数映射。 |
 | `scene-presets.json` | 三个场景预设 | Drape / Banner / Stress 的网格、尺寸、上沿高度、夹持点、材质、风/重力/阻尼、Flex、球体、地面、默认视图与相机。`fixedStep` 为 1/60 s × 6 子步 × 4 迭代。 |
 | `acceptance-cases.md` | 可执行验收用例 | 与 rubric 的 Q1–Q14 / F 组对应的输入、操作与期望；供 `reference/` 的测试和人工复核复用。 |
+| `seam-params.json` | 侧缝（缝合）参数 | 左右边界逐行配对；静息长度 0.02 m；compliance 0.12 m/N；默认关闭；与 `src/config.js` 的 `SEAM` 保持同步。 |
+| `final-acceptance.md` | 收官补充验收 | 2026-12-28 追加的 D1–D9 退化验证、指标统一、收官演示脚本、干净环境、验收清单与预览要求。 |
 | `README.md` | 本文件 | 文件索引、使用方式、来源说明。 |
 
 ## 使用约定
 
 - 坐标：`+x` 向右、`+y` 向上、`+z` 朝向相机；布初始位于 `z = 0` 平面，上沿 `y = 0.9`（Banner 为 `0.86`）。风的基础方向是 `(+0.72, 0, -0.69)`，带 seed 相位扰动；风速为 0 时不做气动耦合。
 - 网格：`cols × rows` 个单元、`(cols+1)(rows+1)` 个质点；`width/height` 是整块布的尺寸；`pins` 用 `[列, 行]` 网格坐标表示。
+- 侧缝：`seam` 参数开启时，将左边界 `(0, r)` 与右边界 `(cols, r)` 逐行配对，目标 rest 0.02 m、compliance 0.12 m/N；它不在基础约束数组内，默认关闭，关闭时基础 hash/约束数不变。
 - 间距：结构边 rest 为 `dx`/`dy`，剪切边为对角线，弯曲边为 2 格跨度；stretch compliance 为 0（近不可伸长），shear 用面料 `shearCompliance`，bend 用 `bendCompliance × Flex 系数`。
 - 质量：每个质点 `arealMass × dx × dy`；球体/地面碰撞为解析投影，带切向摩擦。
 - 视觉资产只有 `design-mock.svg` 与运行时的程序化 Canvas 绘制；页面不加载外部字体、图片或脚本。

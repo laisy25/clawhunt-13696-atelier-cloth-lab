@@ -216,8 +216,8 @@
     {
       "id": "S5", "group": "submission", "critical": false,
       "title": "Scope and revision boundary",
-      "criterion": "Out-of-scope items are explicit (self-collision, cloth-cloth collision, sewing patterns, offline baking, backend/accounts, native apps, production CAD), and the offer covers up to three acceptance revision rounds within the stated window.",
-      "check": "Read README scope section and SOURCES_AND_LICENSES.md limits; assert the exclusion list and the three-round revision statement are present."
+      "criterion": "Out-of-scope items are explicit (self-collision, cloth-cloth collision, garment patterns/multi-panel cutting, offline baking, backend/accounts, native apps, production CAD); the basic side seam is in scope; and the offer covers up to three acceptance revision rounds within the stated window.",
+      "check": "Read README scope section and SOURCES_AND_LICENSES.md limits; assert the exclusion list (basic side seam included, garment patterns excluded) and the three-round revision statement are present."
     }
   ]
 }

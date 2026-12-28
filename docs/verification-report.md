@@ -9,17 +9,21 @@
 
 ```bash
 cd reference
-npm test          # Node test runner, 33 tests
+npm test          # Node test runner, 37 tests
 npm run verify    # 17 checks -> evidence/verify-results.json
-npm run e2e       # 28 checks -> evidence/e2e-results.json + ../docs/screenshots
+npm run e2e       # 30 checks -> evidence/e2e-results.json + ../docs/screenshots
+npm run degenerate  # 6 node stations (D1–D6)
+npm run demo      # finale station menu
 npm start         # http://127.0.0.1:4173/
 ```
 
 | 套件 | 结果 | 覆盖 |
 |---|---|---|
-| `npm test` | **33 / 33 pass**（约 19 s） | 5 个 config/输入同步；17 个 solver；3 个 snapshot 编解码；8 个静态/可访问性/题包树 |
+| `npm test` | **37 / 37 pass**（约 20 s） | 5 个 config/输入同步；17 个 solver；3 个 snapshot 编解码；4 个 seam 模块；8 个静态/可访问性/题包树 |
 | `npm run verify` | **17 / 17 pass** | Q1–Q14 + EX1（Q11 三场景各一条） |
-| `npm run e2e` | **28 / 28 pass** | 布局、URL、视图、场景、移动端、控件、Grab/Cut/Pin、键盘按钮/画布、精确状态快照（含 t=0 与 t=12 边界）、无错误/无远程请求 |
+| `npm run e2e` | **30 / 30 pass** | 布局、URL、视图、场景、移动端、控件、Grab/Cut/Pin、键盘按钮/画布、精确状态快照（含 t=0/t=12）、seam 按钮/状态、无错误/无远程请求 |
+| `npm run degenerate` | **6 / 6 node stations** | D1–D6：solver / collision / tearing / seam / data / metrics |
+| `npm run demo` | **7 stations** | 6 个 node 站 + browser 站（跳站菜单） |
 | `npm start` | HTTP 200，`index.html` | 零依赖静态服务，仅监听 127.0.0.1 |
 
 `npm run verify` 的完整 JSON 在 `reference/evidence/verify-results.json`；e2e 在 `reference/evidence/e2e-results.json`（另见 `docs/e2e-results.json`）。任何 verify 失败会使进程以非 0 退出。
@@ -78,6 +82,8 @@ npm start         # http://127.0.0.1:4173/
 | E26 | t=0、`?paused=1&mode=pin`：真实鼠标点自由质点，URL 含 `#state=`，重载 pins/hash/time 保持 | 通过 |
 | E27 | t=0、`?paused=1&mode=cut`：键盘 Enter 剪断，URL 含 `#state=`，重载 cut/active/hash/time 保持 | 通过 |
 | E28 | t=12 边界（720 tick 累计 12.000000000000176）：Pin+Cut 后 URL 含 `#state=`，重载 pins/cut/active/hash/time 保持 | 通过 |
+| E29 | Seam 按钮：关闭→开启、29 对、间隙收紧、按钮 aria-pressed、URL 含 `seam=1`/`#state=` | 通过 |
+| E30 | seam 状态快照重载：seamActive/seamGapMean/seamGapMax/hash/time 一致 | 通过 |
 
 ## 4. 截图与 DOM 证据
 
@@ -102,7 +108,7 @@ npm start         # http://127.0.0.1:4173/
 6. **修改控件后 URL 只保留参数与 `t`，不能还原当前状态**：新增 `src/snapshot.js`，把完整状态（Float64 位置/速度、active、pins、time、gust timer、torn/cut）编码为 `#state=<base64url>` 并写入 fragment（不发送给服务器）；reload 时优先还原，`?t=` 仍保留从零重放语义。Node snapshot 测试与 e2e E22–E24 覆盖材质/风/pin/cut 后 reload 的 hash 与读数逐项一致。**t=0 边界**：原写入条件要求 `time > 0.005`，导致 `?paused=1` 或 reduced-motion 自动暂停在 t=0 的 pin/cut 不写 `#state`；现改为 `time <= 12 + 1e-9` 即写快照（`t` 仍只在 >0.005 时写 query）。E25–E27 分别覆盖 t=0 键盘 Pin、鼠标 Pin、键盘 Cut 后捕获/重载。**t=12 边界**：720 个 1/60 s tick 累加得到 12.000000000000176，严格 `<=12` 会漏写；1e-9 容差覆盖文档端点，E28 覆盖 t=12 Pin+Cut 重载。
 7. **键盘 Space 被全局快捷键抢占，canvas 无法用键盘操作 Pointer 模式**：全局 keydown 跳过按钮/链接/可编辑元素；canvas 增加 `tabindex="0"`、键盘指针与帮助，方向键移动、Enter 执行 Grab/Cut/Pin、Esc 释放，聚焦按钮的 Space/Enter 走原生激活。e2e E18–E21 与静态测试覆盖。
 
-修复后再次全量跑 `npm test`、`verify`、`e2e`，均为 33/33、17/17、28/28。
+修复后再次全量跑 `npm test`、`verify`、`e2e`，均为 37/37、17/17、30/30；`npm run degenerate` 6/6（D1–D6）；`npm run demo` 7 站。
 
 ## 6. 未验证 / 限制
 
@@ -111,7 +117,7 @@ npm start         # http://127.0.0.1:4173/
 - 性能：Node 侧求解器约 6–8 ms/帧（28×28，按本机计）；未做跨设备 60 fps 保证；每帧最多补 4 个固定步。
 - 长时稳定性只验证到 5 s；默认场景 5 s 内无撕裂；极端操作（长时间 Cut + 强风 + 高重力）未做参数化压力测试。
 - 面料参数为合成演示值，不是实测数据；不适用于服装生产或材料工程。
-- 无自碰撞/布-布碰撞/缝制/离线烘焙/后端/账号/原生端；这些在 README 与 SOURCES 中明确排除。
+- 无自碰撞/布-布碰撞/服装版型/多片裁片及工业缝制/离线烘焙/后端/账号/原生端；基础侧缝已纳入本单，这些排除在 README 与 SOURCES 中明确。
 
 ## 7. 合规复核
 
@@ -119,3 +125,11 @@ npm start         # http://127.0.0.1:4173/
 - 无真实客户数据、生产数据、凭证、密钥、个人隐私；除来源项目 PositionBasedDynamics（MIT，公开项目；未分发其源码/素材，仅附许可/署名/来源映射）外，无第三方字体/图片/代码/数据集随包；页面无远程请求（e2e E17 验证）。
 - 代码 MIT，文档/数据/设计 CC BY 4.0（全文 `LICENSE-CC-BY-4.0.txt`），来源项目 MIT（`LICENSE-PBD.txt`）；MIT 授权 use/modify/distribute、CC BY 4.0 Section 2(a)(1) 为任何目的授权复制/分享/改编，可覆盖训练、评测、改写与再分发；许可原文未逐字命名“AI 训练”，本单未另取单独书面授权或豁免（若买方要求单独授权需验收前确认）；AI 改编作者与来源项目作者（未参与本单）在 `SOURCES_AND_LICENSES.md` 中披露。
 - 本地 670 条历史题目索引关键词扫描 0 匹配；完整平台清单未提供，若需要可按 S4 再做逐题比对。
+
+## 8. 收官综合探索（2026-12-28 追加）
+
+- **五模块退化验证**：`npm run degenerate` 6/6 Node 站（D1 solver、D2 collision、D3 tearing、D4 seam、D5 data、D6 metrics）。D4 侧缝关闭时与基础布料 hash 一致、开启时 gap 1.5→0.21397 m、29 对、基础 constraints 仍 4758；D3 关闭撕裂 torn=0、低阈值开启 torn=820。完整命令见 `task/inputs/final-acceptance.md`。
+- **统一指标**：`ClothSolver.getModuleMetrics()` 的 solver/collision/tearing/seam/data 五组与 `getStats()`、直接测量及状态快照恢复一致；公式与单位见 `reference/docs/METRICS.md`，D6 站验证。
+- **收官演示脚本**：`npm run demo` 7 站（solver/collision/tearing/seam/data/metrics/browser）；`--list`、`--station`、`--all` 均可用，站点含 D1–D6 与浏览器验收链接。
+- **干净环境**：仅复制 `reference/` 空目录：`npm test` 35 pass + 2 个预期题包树 skip、`npm run verify` 17/17、`npm run degenerate` 6/6、`npm run demo -- --list` 7 站、`npm start` HTTP 200；完整包 `npm test` 37/37、`npm run verify` 17/17、`npm run e2e` 30/30。
+- **验收映射**：`task/inputs/final-acceptance.md`（要求）、`docs/FINAL-ACCEPTANCE.md`（证据）、`ACCEPTANCE-CHECKLIST.md`（逐项复选框）、`PREVIEW.md`（公开预览）。原 34 条与 D1–D9 均覆盖；外部去重/单独 AI 训练授权仍未闭合（如实披露）。

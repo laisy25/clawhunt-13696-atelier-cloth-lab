@@ -50,6 +50,18 @@ export class ClothSolver {
     this.time = 0;
     this.grab = null;
 
+    // Side-seam module: pair the left and right boundary particles of every
+    // row. The pairs live in their own list so the regular constraint count
+    // (and all existing metrics) are unchanged when the seam is off.
+    this.seamPairs = [];
+    for (let r = 0; r <= this.rows; r++) {
+      this.seamPairs.push([this.index(0, r), this.index(this.cols, r)]);
+    }
+    this.seamCount = this.seamPairs.length;
+    this.seamRest = config.seamRest ?? 0.02;
+    this.seamCompliance = config.seamCompliance ?? 0.12;
+    this.seamLambda = new Float64Array(this.seamCount);
+
     this._buildConstraints();
     this.reset();
   }
@@ -155,12 +167,93 @@ export class ClothSolver {
 
     this.active.fill(1);
     this.lambda.fill(0);
+    this.seamLambda.fill(0);
     this.torn = 0;
     this.cut = 0;
     this.time = 0;
     this.gustTimer = 0;
     this.grab = null;
     this._computeNormals();
+  }
+
+  /** Live side-seam toggle. Seam constraints do not tear; they are a separate
+   * module so turning the seam off leaves the base cloth exactly unchanged. */
+  setSeam(on) {
+    this.config.seam = !!on;
+    this.seamLambda.fill(0);
+    return this.config.seam;
+  }
+
+  seamActiveCount() {
+    return this.config.seam ? this.seamCount : 0;
+  }
+
+  measureSeamGap() {
+    let sum = 0;
+    let max = 0;
+    const p = this.pos;
+    for (const [a, b] of this.seamPairs) {
+      const d = Math.hypot(
+        p[a * 3] - p[b * 3],
+        p[a * 3 + 1] - p[b * 3 + 1],
+        p[a * 3 + 2] - p[b * 3 + 2]
+      );
+      sum += d;
+      if (d > max) max = d;
+    }
+    return {
+      mean: this.seamCount ? sum / this.seamCount : 0,
+      max,
+      pairs: this.seamCount,
+      active: this.seamActiveCount(),
+      enabled: !!this.config.seam
+    };
+  }
+
+  /** One object with the canonical per-module metrics (see docs/METRICS.md). */
+  getModuleMetrics() {
+    const strain = this.measureStrain();
+    const seam = this.measureSeamGap();
+    return {
+      solver: {
+        time: this.time,
+        vertices: this.count,
+        constraints: this.constraintCount,
+        active: this.activeCount(),
+        meanStrain: strain.mean,
+        maxStrain: strain.max,
+        structuralEdges: strain.count,
+        kineticEnergy: this.kineticEnergy(),
+        pins: this.pinCount()
+      },
+      collision: {
+        sphereGap: this.minSphereDistance(),
+        floorGap: this.minFloorDistance()
+      },
+      tearing: {
+        torn: this.torn,
+        cut: this.cut,
+        active: this.activeCount()
+      },
+      seam: {
+        pairs: seam.pairs,
+        active: seam.active,
+        enabled: seam.enabled,
+        gapMean: seam.mean,
+        gapMax: seam.max,
+        restLength: this.seamRest,
+        compliance: this.seamCompliance
+      },
+      data: {
+        arealMass: this.config.arealMass,
+        mass: this.mass,
+        invMass: this.invMassBase,
+        shearCompliance: this.config.shearCompliance,
+        bendCompliance: this.config.bendCompliance,
+        aero: this.config.aero,
+        breakForce: this.config.breakForce
+      }
+    };
   }
 
   triggerGust() {
@@ -279,6 +372,7 @@ export class ClothSolver {
 
   getStats() {
     const strain = this.measureStrain();
+    const seam = this.measureSeamGap();
     return {
       time: this.time,
       vertices: this.count,
@@ -289,7 +383,11 @@ export class ClothSolver {
       pins: this.pinCount(),
       meanStrain: strain.mean,
       maxStrain: strain.max,
-      kineticEnergy: this.kineticEnergy()
+      kineticEnergy: this.kineticEnergy(),
+      seamPairs: seam.pairs,
+      seamActive: seam.active,
+      seamGapMean: seam.mean,
+      seamGapMax: seam.max
     };
   }
 
@@ -460,7 +558,9 @@ export class ClothSolver {
 
     // XPBD iterations.
     for (let k = 0; k < this.constraintCount; k++) this.lambda[k] = 0;
+    this.seamLambda.fill(0);
     const invH2 = 1 / (h * h);
+    const seamAt = this.seamCompliance * invH2;
     for (let it = 0; it < iterations; it++) {
       for (let k = 0; k < this.constraintCount; k++) {
         if (!this.active[k]) continue;
@@ -487,6 +587,35 @@ export class ClothSolver {
         p[b] -= wj * scale * dx;
         p[b + 1] -= wj * scale * dy;
         p[b + 2] -= wj * scale * dz;
+      }
+
+      // Side-seam constraints: left/right edge pairs pulled toward a small
+      // seam allowance. Kept out of the regular list so constraint counts and
+      // the base cloth remain unchanged when the seam is off.
+      if (cfg.seam) {
+        for (let s = 0; s < this.seamCount; s++) {
+          const [i, j] = this.seamPairs[s];
+          const wi = inv[i];
+          const wj = inv[j];
+          const wsum = wi + wj;
+          if (wsum === 0) continue;
+          const a = i * 3;
+          const b = j * 3;
+          const dx = p[a] - p[b];
+          const dy = p[a + 1] - p[b + 1];
+          const dz = p[a + 2] - p[b + 2];
+          const len = Math.hypot(dx, dy, dz) || 1e-12;
+          const C = len - this.seamRest;
+          const dlambda = (-C - seamAt * this.seamLambda[s]) / (wsum + seamAt);
+          this.seamLambda[s] += dlambda;
+          const scale = dlambda / len;
+          p[a] += wi * scale * dx;
+          p[a + 1] += wi * scale * dy;
+          p[a + 2] += wi * scale * dz;
+          p[b] -= wj * scale * dx;
+          p[b + 1] -= wj * scale * dy;
+          p[b + 2] -= wj * scale * dz;
+        }
       }
     }
 
