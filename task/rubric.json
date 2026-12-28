@@ -1,0 +1,223 @@
+{
+  "schema": "atelier.rubric.v1",
+  "title": "Atelier Cloth Lab — acceptance rubric",
+  "version": "1.0",
+  "passRule": {
+    "critical": "every critical item must be yes",
+    "total": "at least 31 of 34 items must be yes",
+    "criticalCount": 19,
+    "totalCount": 34
+  },
+  "groups": {
+    "visual": { "label": "Visual / interaction surface", "ids": ["V1", "V2", "V3", "V4", "V5", "V6", "V7"] },
+    "functional": { "label": "Functional behaviour", "ids": ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8"] },
+    "quantitative": { "label": "Quantitative physics and data", "ids": ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10", "Q11", "Q12", "Q13", "Q14"] },
+    "submission": { "label": "Package, rights and scope", "ids": ["S1", "S2", "S3", "S4", "S5"] }
+  },
+  "items": [
+    {
+      "id": "V1", "group": "visual", "critical": false,
+      "title": "Desktop layout and brand",
+      "criterion": "At 1440x900 the stage and 392 px panel sit side by side; title, scene note, HUD, all controls and six readouts are visible without overlap, clipping or horizontal overflow; palette follows design-mock.svg.",
+      "check": "Capture docs/screenshots/desktop.png with Chrome at 1440x900; assert documentElement.scrollWidth <= 1440 and every panel control has a non-zero bounding box inside the viewport; compare colours #070a0f, #e4ba78 and serif/sans pairing with inputs/design-mock.svg."
+    },
+    {
+      "id": "V2", "group": "visual", "critical": false,
+      "title": "Shaded fabric, form and floor",
+      "criterion": "Shaded view shows the cloth with smooth studio lighting and folds, the sphere and floor grid are visible, a contact shadow sits under the form, silk and denim are visually distinct, and the three clips are marked.",
+      "check": "View docs/screenshots/desktop.png (silk) and the denim state from ?scene=banner&paused=1&t=2; assert the sphere, floor grid and three gold pin markers are visible and that switching material changes the cloth colour and sheen."
+    },
+    {
+      "id": "V3", "group": "visual", "critical": false,
+      "title": "Strain heat map",
+      "criterion": "Strain view recolours cells by local edge strain over 0-20%, shows a matching legend, highlights pin/contact strain, and does not colour cut or torn quads.",
+      "check": "Open ?scene=drape&view=strain&t=2.5&paused=1; assert the legend ticks read 0/10/20%, the cloth is teal at rest with warm patches at the clips and contact, and no cut/torn quad is drawn."
+    },
+    {
+      "id": "V4", "group": "visual", "critical": false,
+      "title": "Wire view and cut topology",
+      "criterion": "Wire view draws active structural edges, hides cut or torn quads, and shows a visible hole after cutting while the simulation remains stable.",
+      "check": "Open ?view=wire&t=2.5&paused=1; switch to Cut, drag across the cloth, then assert solver.cut > 0 and the quads touching removed structural edges disappear (screenshot docs/screenshots/wire.png)."
+    },
+    {
+      "id": "V5", "group": "visual", "critical": false,
+      "title": "Mobile layout at 390x844",
+      "criterion": "At 390x844 the stage is at least 330 px tall, the panel stacks below it, all controls are reachable, text is not clipped, and documentElement.scrollWidth <= 390.",
+      "check": "Use Chrome device metrics 390x844, DPR 2; evaluate scrollWidth and control bounding boxes; capture docs/screenshots/mobile.png."
+    },
+    {
+      "id": "V6", "group": "visual", "critical": false,
+      "title": "Keyboard and assistive support",
+      "criterion": "Controls have labels and units, the canvas has role=img and an aria-label, focus-visible outlines work, Enter/Space operate buttons, the status region is polite, and reduced-motion preference starts the simulation paused.",
+      "check": "Inspect index.html for label/for, output/for, role=radiogroup, aria-live and aria-label; tab through the panel in Chrome and check focus rings; emulate prefers-reduced-motion: reduce and reload; assert state.paused === true."
+    },
+    {
+      "id": "V7", "group": "visual", "critical": false,
+      "title": "Runtime hygiene",
+      "criterion": "The page loads with no console errors or failed network requests, renders within two seconds, uses no remote assets, and shows the state hash and HUD values after boot.",
+      "check": "Capture Runtime.exceptionThrown and Log.entryAdded via CDP on a clean load; assert zero errors and zero remote requests; assert #hud-hash is 8 hex characters."
+    },
+    {
+      "id": "F1", "group": "functional", "critical": true,
+      "title": "Runs in a clean environment",
+      "criterion": "Node 20+ is sufficient; no npm install or network access; npm start serves the app, npm test passes, and npm run verify reports PASS for every check.",
+      "check": "Copy reference/ to an empty directory, run npm test and npm run verify, then npm start and fetch http://127.0.0.1:4173/ (or the chosen port) returning HTTP 200 with index.html."
+    },
+    {
+      "id": "F2", "group": "functional", "critical": false,
+      "title": "Fixed-step simulation loop",
+      "criterion": "The simulation advances at exactly 1/60 s per tick with substepping; pause freezes solver time and state, play resumes without a catch-up jump, at most four catch-up ticks are run per frame, and advance(2) is identical to two advance(1) calls.",
+      "check": "In the browser toggle Pause and read #hud-time before and after 0.5 s; call window.__clothLab.solver.advance(2) versus advance(1)+advance(1) in Node and compare stateHash()."
+    },
+    {
+      "id": "F3", "group": "functional", "critical": true,
+      "title": "Three working scene presets",
+      "criterion": "Drape, Banner and Stress load their own grid, pin pattern, material, values, sphere and default view; reset restores the same state; vertex/constraint counts are 841/4758, 943/5340 and 841/4758.",
+      "check": "Select each scene; assert solver.config and counts against inputs/scene-presets.json; press Reset and assert hash equals a fresh load of the same scene."
+    },
+    {
+      "id": "F4", "group": "functional", "critical": false,
+      "title": "Live parameter controls",
+      "criterion": "Wind, Gravity, Damping and Flex sliders update the solver on input, display values with units (m/s, m/s2, /s, %), clamp to their ranges, and Flex changes only bend compliance.",
+      "check": "Move each slider; assert solver.config value and output text; set Flex 0 and 100 and assert bend constraint alpha equals FABRICS[material].bendCompliance x 0.25 and x 4."
+    },
+    {
+      "id": "F5", "group": "functional", "critical": false,
+      "title": "Gust action",
+      "criterion": "Gust adds a 1.4 s, +6 m/s smooth pulse that decays to zero, resumes playback if paused, never produces NaN, and visibly affects the banner and drape scenes.",
+      "check": "With wind 0, call triggerGust(); after 0.7 s assert mean z < -0.05 m and gustTimer > 0; after 1.0 s more assert gustTimer === 0 and all positions finite."
+    },
+    {
+      "id": "F6", "group": "functional", "critical": true,
+      "title": "Pointer modes work",
+      "criterion": "Grab holds the patch selected at pointer-down while dragging and never moves pinned particles; Cut removes local constraints and quads; Pin toggles a clip; the cursor and hint reflect the active mode.",
+      "check": "With CDP mouse input, drag from a free vertex: assert its z moves and the three configured pins stay at y=0.9; switch to Cut and drag: assert solver.cut > 0; switch to Pin and click a free vertex: assert pin count changes."
+    },
+    {
+      "id": "F7", "group": "functional", "critical": true,
+      "title": "URL reproducibility",
+      "criterion": "scene, material, wind, gravity, damping, bend, view, mode, seed, t and paused round-trip through the URL; ?t=<seconds> fast-forwards then pauses if requested; loading the same URL twice gives the same state hash; URL snapshots are exact up to 12 s.",
+      "check": "Load ?scene=banner&material=silk&wind=8&gravity=9&damping=0.4&bend=70&view=wire&mode=cut&seed=7&t=2&paused=1 twice; assert identical hash, state.paused, material and view; assert history.replaceState updates the URL after a slider change."
+    },
+    {
+      "id": "F8", "group": "functional", "critical": false,
+      "title": "Material, tearing and readouts",
+      "criterion": "Silk/Denim switch live updates mass, drag, tear threshold, bend compliance and palette without teleporting particles; readouts show active edges, pins, torn/cut, kinetic energy, mean and peak strain; all update while running and freeze while paused.",
+      "check": "Call setMaterial('denim') and assert invMass and aero change with positions unchanged (within one step); trigger tearing on the 1x10 strip; compare #stat-* text with solver.getStats() while running and paused."
+    },
+    {
+      "id": "Q1", "group": "quantitative", "critical": true,
+      "title": "Free fall matches semi-implicit Euler",
+      "criterion": "With wind 0 m/s, gravity 9.81 m/s2, damping 0, no pins and collisions disabled, 60 steps of 1/60 s at one substep with g=9.81 give displacement -4.98675 m and velocity -9.81 m/s (tolerance 1e-6).",
+      "check": "Node: build drape with wind=0, gravity=9.81, damping=0, substeps=1, pins=[], sphere=null, floor=-1000, tear=false; advance(1); compare y and vy to -9.81*h*h*n*(n+1)/2 and -9.81*h*n."
+    },
+    {
+      "id": "Q2", "group": "quantitative", "critical": true,
+      "title": "Pinned particles are invariant",
+      "criterion": "For 3 s of wind 6 m/s and gravity 9.81 m/s2, the three clipped particles of the drape scene move by at most 1e-12 m and their invMass stays 0.",
+      "check": "Advance drape 3 s and compare the pinned indices (0,0), (14,0), (28,0) to their initial positions; assert pinCount() === 3 and invMass === 0."
+    },
+    {
+      "id": "Q3", "group": "quantitative", "critical": true,
+      "title": "Stretched strip converges to rest lengths",
+      "criterion": "An 8x1 strip pinned at two left particles and stretched 30% in x recovers to peak structural strain <= 0.05% after 0.25 s at 6 substeps x 4 iterations.",
+      "check": "Build deltas cols=8, rows=1, width=0.8, height=0.06, topY=0.55, pins [[0,0],[0,1]], wind=0, gravity=0, damping=1, no collisions; scale x by 1.3 around the pin; advance 0.25 s; assert measureStrain().max <= 0.0005."
+    },
+    {
+      "id": "Q4", "group": "quantitative", "critical": true,
+      "title": "Velocity damping follows exp(-d t)",
+      "criterion": "With no gravity or wind and damping 0.4 /s, a cloth with uniform initial velocity 1.5 m/s has kinetic-energy ratio exp(-1.6) = 0.201897 after 2 s (tolerance 1e-6).",
+      "check": "Node: disable collisions, set every velocity to [1.5,0,0], record KE, advance 2 s, assert KE/KE0 within 1e-6 of Math.exp(-1.6); repeat with damping 0.8 and expect exp(-3.2)."
+    },
+    {
+      "id": "Q5", "group": "quantitative", "critical": true,
+      "title": "Sphere and floor contact",
+      "criterion": "In the default drape scene after 3 s, no particle is more than 1e-6 m inside the sphere or below the floor, at least 50 particles lie within 2 cm of the sphere, and kinetic energy is finite.",
+      "check": "Advance drape 3 s; assert minSphereDistance() >= -1e-6, minFloorDistance() >= -1e-6, count(distance <= R+0.02) >= 50, all positions finite."
+    },
+    {
+      "id": "Q6", "group": "quantitative", "critical": true,
+      "title": "Wind response and zero-wind stillness",
+      "criterion": "After 2 s, wind 8 m/s pushes the drape's mean x at least 0.04 m above the calm case and mean z at least 0.25 m below it; with wind 0 the mean x and z stay within 1e-3 m of 0.",
+      "check": "Node: compare mean x/z of drape(wind=0) and drape(wind=8) after 2 s; assert the two differences and the calm tolerances."
+    },
+    {
+      "id": "Q7", "group": "quantitative", "critical": true,
+      "title": "Deterministic seeds and step chunking",
+      "criterion": "Two solvers with the same config and seed produce identical positions and hashes; advance(2) equals advance(1)+advance(1); seeds 1 and 2 diverge in wind; no Math.random or wall-clock input affects the solver.",
+      "check": "Node: run drape(wind=8) twice to 2 s, compare hash and positions; split one run into two advance(1) calls; run seeds 1 and 2 to 1.5 s and assert different hashes; grep src for Math.random/Date.now."
+    },
+    {
+      "id": "Q8", "group": "quantitative", "critical": true,
+      "title": "Strain readout is reproducible",
+      "criterion": "Mean and peak structural strain reported by getStats() equal an independent recomputation from active structural edges to 1e-9; 841 vertices and 4758 constraints are reported for drape.",
+      "check": "Advance drape 2 s; recompute (|x_i-x_j|-rest)/rest over active structural edges; compare mean/max with measureStrain() and getStats(); assert vertex/constraint/pin counts."
+    },
+    {
+      "id": "Q9", "group": "quantitative", "critical": true,
+      "title": "Force-based tearing",
+      "criterion": "A 1x10 silk strip (0.2 x 1.0 m, one pin, 9.81 m/s2) with breakForce 0.05 N tears at least one structural edge in 1 s; activeCount equals total minus torn and the run stays finite.",
+      "check": "Node: build the strip with tear=true, breakForce=0.05, sphere=null, floor=-1000; advance 1 s; assert torn >= 1, activeCount() === constraintCount - torn, no NaN."
+    },
+    {
+      "id": "Q10", "group": "quantitative", "critical": true,
+      "title": "Flex controls bending stiffness",
+      "criterion": "On an 8x1 cantilever (pinned at the two left particles, gravity 9.81, damping 1.2, shear compliance disabled to isolate bending) after 4 s, the tip with Flex 0 sags at least 1.5 cm less than with Flex 100; effective compliance is 0.02125 and 0.34 m/N.",
+      "check": "Node: run the cantilever with bend 0 and 100 and shearCompliance=0; compare tip Y at col 8, row 0; assert stiff - soft > 0.015 and bendCompliance values equal 0.085 x 0.25 and 0.085 x 4."
+    },
+    {
+      "id": "Q11", "group": "quantitative", "critical": true,
+      "title": "Long-run numerical stability",
+      "criterion": "After 5 s each preset has finite positions and velocities, peak speed < 45 m/s, mean strain < 3%, peak strain < 35%, and no tearing or cutting at defaults.",
+      "check": "Node: run drape, banner and stress for 5 s; assert finite arrays, max speed, strain bounds, torn===0 and cut===0."
+    },
+    {
+      "id": "Q12", "group": "quantitative", "critical": false,
+      "title": "Grab, cut and pin APIs",
+      "criterion": "collectGrab returns a fixed particle set and applyGrabList keeps pulling that set toward the target while pinned particles stay fixed; cutAt removes local constraints and returns the exact count; togglePin sets invMass 0/1 and freezes the particle.",
+      "check": "Node: collect around a free vertex, pull by +0.2 m for 6 applications, assert the vertex moves > 0.03 m and the three pins stay at 0.9; cut at a 3D vertex and assert removed >= 5; toggle a pin twice and check invMass and frozen position."
+    },
+    {
+      "id": "Q13", "group": "quantitative", "critical": false,
+      "title": "Live material switch invariants",
+      "criterion": "setMaterial updates arealMass, invMass, aero, breakForce, bend compliance and palette without teleporting any particle; invalid material returns false.",
+      "check": "Node: snapshot positions, call setMaterial('denim'), assert new mass = 0.38 x dx x dy, invMass = 1/mass, aero = 1.35, breakForce = 40, bend alpha = 0.012 at Flex 50, positions unchanged; advance 0.3 s finite; setMaterial('velvet') === false."
+    },
+    {
+      "id": "Q14", "group": "quantitative", "critical": false,
+      "title": "Gust pulse envelope",
+      "criterion": "Starting from wind 0, triggerGust moves mean z below -0.05 m after 0.7 s while gustTimer is still positive, and gustTimer returns to exactly 0 after a further 1 s; all state remains finite.",
+      "check": "Node: drape(wind=0), triggerGust(), advance(0.7), assert mean z < -0.05 and gustTimer ~ 0.7; advance(1), assert gustTimer === 0 and finite."
+    },
+    {
+      "id": "S1", "group": "submission", "critical": true,
+      "title": "Four-part deliverable in one tree",
+      "criterion": "One directory contains original-request.md, inputs/ (source project, design mock, fabric library, scene presets, acceptance cases, README), reference/ (runnable implementation, tests, verification) and rubric.md/rubric.json, with a README index and traceability table.",
+      "check": "List project/; assert task/, reference/ and docs/ exist; open README and docs/TRACEABILITY.md; assert every rubric id maps to a check."
+    },
+    {
+      "id": "S2", "group": "submission", "critical": true,
+      "title": "Sources and licences are traceable and permit training/remixing under their terms",
+      "criterion": "Every asset is original or traceable; the task is a Web teaching adaptation of the real open-source PositionBasedDynamics project (Jan Bender, MIT; source-project.md records repo, commit and ClothDemo mapping); original code is MIT, original docs/design/data CC BY 4.0, and the source-project MIT notice is retained; MIT and CC BY 4.0 are not purpose-limited, but the licence texts do not name AI training verbatim and no separate written AI-training authorization is claimed; AI authorship of the adaptation is disclosed; there is no real client data, credential, PII or unlicensed third-party content.",
+      "check": "Read SOURCES_AND_LICENSES.md, LICENSE-CODE.txt, LICENSE-DOCS.md, LICENSE-PBD.txt and task/inputs/source-project.md; verify the PBD repository, commit and MIT licence plus the ClothDemo path; assert each asset has a provenance row; confirm the licence scope/AI-training wording, AI/source-author disclosure and no PII or bundled third-party fonts/code."
+    },
+    {
+      "id": "S3", "group": "submission", "critical": true,
+      "title": "Clean-environment verification is reproducible",
+      "criterion": "npm test and npm run verify pass from a clean copy; verify writes machine-readable evidence; the reported numbers match the current code; SHA-256 sums are listed for the package files.",
+      "check": "Copy project/reference to a temp directory; run npm test and npm run verify; compare evidence/verify-results.json with docs/verification-report.md; recompute docs/SHA256SUMS.txt."
+    },
+    {
+      "id": "S4", "group": "submission", "critical": true,
+      "title": "Original and non-duplicative",
+      "criterion": "The Web adaptation, three presets, material table, design mock, reference implementation, tests and docs were authored for this order and are derived from the cited PBD source (MIT; no source code copied); no text, code or assets are copied from other orders; the local catalogue scan found no cloth/XPBD topic.",
+      "check": "Review original-request.md, inputs, source-project.md and source headers; run the catalogue keyword scan (布料, cloth, XPBD, fabric, textile, 织物, 服装) and record the zero-match result; confirm PBD attribution and no other-order reuse."
+    },
+    {
+      "id": "S5", "group": "submission", "critical": false,
+      "title": "Scope and revision boundary",
+      "criterion": "Out-of-scope items are explicit (self-collision, cloth-cloth collision, sewing patterns, offline baking, backend/accounts, native apps, production CAD), and the offer covers up to three acceptance revision rounds within the stated window.",
+      "check": "Read README scope section and SOURCES_AND_LICENSES.md limits; assert the exclusion list and the three-round revision statement are present."
+    }
+  ]
+}

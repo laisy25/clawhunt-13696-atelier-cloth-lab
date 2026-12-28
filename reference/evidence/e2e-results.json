@@ -1,0 +1,256 @@
+{
+  "schema": "atelier.e2e.v1",
+  "ok": true,
+  "skipped": false,
+  "chrome": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "viewport": {
+    "desktop": "1440x900",
+    "mobile": "390x844 @2x"
+  },
+  "screenshots": [
+    "docs/screenshots/desktop.png",
+    "docs/screenshots/strain.png",
+    "docs/screenshots/wire.png",
+    "docs/screenshots/banner.png",
+    "docs/screenshots/mobile.png"
+  ],
+  "checks": [
+    {
+      "id": "E1",
+      "name": "desktop layout 1440x900 with all controls visible",
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "scrollWidth": 1440,
+        "stage": {
+          "w": 1048,
+          "h": 900
+        },
+        "panel": {
+          "w": 392,
+          "left": 1048,
+          "right": 1440,
+          "top": 0,
+          "bottom": 900
+        },
+        "controlsInside": true,
+        "timeText": "2.50",
+        "hash": "5a64326b",
+        "errors": []
+      }
+    },
+    {
+      "id": "E2",
+      "name": "drape state at t=2.5 via URL",
+      "pass": true,
+      "detail": {
+        "time": 2.499999999999996,
+        "scene": "drape",
+        "material": "silk",
+        "vertices": 841,
+        "constraints": 4758,
+        "pins": 3,
+        "paused": true,
+        "maxStrain": 0.0807540202302012
+      }
+    },
+    {
+      "id": "E3",
+      "name": "strain view and legend",
+      "pass": true,
+      "detail": {
+        "view": "strain",
+        "legendHidden": false,
+        "meanStrain": 0.004172885659364321,
+        "maxStrain": 0.0807540202302012,
+        "errors": []
+      }
+    },
+    {
+      "id": "E4",
+      "name": "wire view loads",
+      "pass": true,
+      "detail": {
+        "view": "wire",
+        "legendHidden": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "E5",
+      "name": "banner preset uses denim 40x22 grid",
+      "pass": true,
+      "detail": {
+        "scene": "banner",
+        "material": "denim",
+        "vertices": 943,
+        "constraints": 5340,
+        "pins": 11,
+        "errors": []
+      }
+    },
+    {
+      "id": "E6",
+      "name": "mobile 390x844 has no horizontal overflow and keeps controls reachable",
+      "pass": true,
+      "detail": {
+        "innerWidth": 390,
+        "scrollWidth": 390,
+        "stage": {
+          "w": 390,
+          "h": 473
+        },
+        "panel": {
+          "w": 390,
+          "left": 0,
+          "right": 390,
+          "top": 473,
+          "bottom": 1302
+        },
+        "controlsInsideHorizontally": true,
+        "scrollHeight": 1302,
+        "errors": []
+      }
+    },
+    {
+      "id": "E7",
+      "name": "pause/play freezes and resumes time",
+      "pass": true,
+      "detail": {
+        "runningAdvanced": true,
+        "pausedAfter": true,
+        "frozenDelta": 0
+      }
+    },
+    {
+      "id": "E8",
+      "name": "live sliders update config and outputs",
+      "pass": true,
+      "detail": {
+        "wind": 10,
+        "gravity": 5,
+        "damping": 0.5,
+        "bend": 80,
+        "bendCompliance": 0.19527872034949598,
+        "errors": []
+      }
+    },
+    {
+      "id": "E9",
+      "name": "view/material radio groups update live",
+      "pass": true,
+      "detail": {
+        "strainPicked": true,
+        "material": "denim",
+        "vertices": 841
+      }
+    },
+    {
+      "id": "E10",
+      "name": "scene select and reset restore a clean state",
+      "pass": true,
+      "detail": {
+        "bannerLoaded": true,
+        "afterReset": {
+          "scene": "banner",
+          "time": 0,
+          "vertices": 943,
+          "material": "denim"
+        }
+      }
+    },
+    {
+      "id": "E11",
+      "name": "gust resumes playback and decays",
+      "pass": true,
+      "detail": {
+        "immediately": {
+          "paused": false,
+          "timer": 1.1500000000000008
+        },
+        "after1700ms": {
+          "paused": false,
+          "timer": 0
+        }
+      }
+    },
+    {
+      "id": "E12",
+      "name": "same URL twice reproduces the same hash",
+      "pass": true,
+      "detail": {
+        "firstHash": "31f5926b",
+        "secondHash": "31f5926b"
+      }
+    },
+    {
+      "id": "E13",
+      "name": "reduced-motion preference starts paused",
+      "pass": true,
+      "detail": {
+        "paused": true,
+        "time": 1.0000000000000013
+      }
+    },
+    {
+      "id": "E14",
+      "name": "grab holds the picked patch without moving clips",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": -0.00004633766262148431,
+          "y": -0.6321396578126082
+        },
+        "after": {
+          "grab": true,
+          "x": 0.05349733572799091,
+          "y": -0.6236422999084913,
+          "pinY": 0.9,
+          "paused": false,
+          "target": [
+            0.21245065143871825,
+            -0.6207059549359586,
+            0
+          ],
+          "list": 22,
+          "pointerId": 1
+        }
+      }
+    },
+    {
+      "id": "E15",
+      "name": "cut mode removes constraints with a real drag",
+      "pass": true,
+      "detail": {
+        "cutBefore": 0,
+        "cutAfter": 42
+      }
+    },
+    {
+      "id": "E16",
+      "name": "pin mode adds a clip on a free particle",
+      "pass": true,
+      "detail": {
+        "pinsBefore": 3,
+        "pinsAfter": 4,
+        "pinPoint": {
+          "x": 429.0703125,
+          "y": 490.85382080078125,
+          "wx": -0.03216018254710751,
+          "wy": -0.09600028616902408,
+          "wz": 0
+        }
+      }
+    },
+    {
+      "id": "E17",
+      "name": "no runtime errors and no remote requests during the run",
+      "pass": true,
+      "detail": {
+        "runtimeErrors": [],
+        "consoleErrors": [],
+        "externalRequests": []
+      }
+    }
+  ]
+}

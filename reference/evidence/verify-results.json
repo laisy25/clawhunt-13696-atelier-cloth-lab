@@ -1,0 +1,232 @@
+{
+  "schema": "atelier.verify.v1",
+  "node": "v24.14.0",
+  "platform": "win32",
+  "ok": true,
+  "passed": 17,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "Q1",
+      "name": "free fall matches semi-implicit Euler",
+      "pass": true,
+      "detail": {
+        "displacement": -4.98675,
+        "expectedDisplacement": -4.98675,
+        "vy": -9.81,
+        "expectedVy": -9.81
+      }
+    },
+    {
+      "id": "Q2",
+      "name": "three pins stay fixed for 3 s",
+      "pass": true,
+      "detail": {
+        "maxShift": 0,
+        "pins": 3
+      }
+    },
+    {
+      "id": "Q3",
+      "name": "stretched strip converges to rest lengths",
+      "pass": true,
+      "detail": {
+        "beforePeakStrain": 0.3,
+        "afterPeakStrain": 0.00029805
+      }
+    },
+    {
+      "id": "Q4",
+      "name": "kinetic energy decays as exp(-2 d t)",
+      "pass": true,
+      "detail": {
+        "ratio": 0.201896518,
+        "expected": 0.201896518
+      }
+    },
+    {
+      "id": "Q5",
+      "name": "sphere and floor are not penetrated",
+      "pass": true,
+      "detail": {
+        "minSphereGap": 1e-9,
+        "minFloorGap": 0.380666072,
+        "contactVertices": 144
+      }
+    },
+    {
+      "id": "Q6",
+      "name": "wind 8 m/s pushes +x and -z; wind 0 stays in plane",
+      "pass": true,
+      "detail": {
+        "calmMeanX": 0.000221,
+        "calmMeanZ": 0,
+        "wind8MeanX": 0.207394,
+        "wind8MeanZ": -0.295133,
+        "deltaX": 0.207173,
+        "deltaZ": -0.295133
+      }
+    },
+    {
+      "id": "Q7",
+      "name": "same seed/chunking identical; different seed differs",
+      "pass": true,
+      "detail": {
+        "hashTwoRuns": [
+          "37216e9e",
+          "37216e9e"
+        ],
+        "hashSplitRun": "37216e9e",
+        "hashSeed1": "4a86e9dd",
+        "hashSeed2": "b5ad7f64"
+      }
+    },
+    {
+      "id": "Q8",
+      "name": "reported strain equals recomputation",
+      "pass": true,
+      "detail": {
+        "meanStrain": 0.00410807,
+        "maxStrain": 0.080727272,
+        "recomputedMean": 0.00410807,
+        "recomputedMax": 0.080727272,
+        "vertices": 841,
+        "constraints": 4758,
+        "pins": 3
+      }
+    },
+    {
+      "id": "Q9",
+      "name": "tension tearing removes structural edges",
+      "pass": true,
+      "detail": {
+        "torn": 13,
+        "active": 56,
+        "total": 69
+      }
+    },
+    {
+      "id": "Q10",
+      "name": "Flex changes cantilever sag",
+      "pass": true,
+      "detail": {
+        "stiffTipY": 0.48638,
+        "softTipY": 0.45447,
+        "sagDifference": 0.03191,
+        "stiffCompliance": 0.02125,
+        "softCompliance": 0.34
+      }
+    },
+    {
+      "id": "Q11",
+      "name": "5 s stability: drape",
+      "pass": true,
+      "detail": {
+        "maxSpeed": 0.41926,
+        "meanStrain": 0.004273,
+        "maxStrain": 0.088242,
+        "torn": 0,
+        "cut": 0,
+        "activeEdges": 4758
+      }
+    },
+    {
+      "id": "Q11",
+      "name": "5 s stability: banner",
+      "pass": true,
+      "detail": {
+        "maxSpeed": 1.183573,
+        "meanStrain": 0.002691,
+        "maxStrain": 0.039271,
+        "torn": 0,
+        "cut": 0,
+        "activeEdges": 5340
+      }
+    },
+    {
+      "id": "Q11",
+      "name": "5 s stability: stress",
+      "pass": true,
+      "detail": {
+        "maxSpeed": 0.035423,
+        "meanStrain": 0.008221,
+        "maxStrain": 0.179538,
+        "torn": 0,
+        "cut": 0,
+        "activeEdges": 4758
+      }
+    },
+    {
+      "id": "Q12",
+      "name": "grab holds a fixed set; cut and pin APIs behave",
+      "pass": true,
+      "detail": {
+        "grabSet": 22,
+        "moved": 22,
+        "zGain": 0.199181,
+        "pinsStable": true,
+        "cutRemoved": 26,
+        "cutCount": 26,
+        "frozenOk": true
+      }
+    },
+    {
+      "id": "Q13",
+      "name": "material switch updates constants without teleporting",
+      "pass": true,
+      "detail": {
+        "mass": 0.001090561,
+        "expectedMass": 0.001090561,
+        "aero": 1.35,
+        "breakForce": 40,
+        "bendAlpha": 0.012,
+        "positionsUnchangedAtSwitch": true
+      }
+    },
+    {
+      "id": "Q14",
+      "name": "gust pulse moves the cloth then decays to zero",
+      "pass": true,
+      "detail": {
+        "meanZAt0_7s": -0.23489,
+        "gustTimerAt0_7s": 0.7,
+        "gustTimerAfter": 0
+      }
+    },
+    {
+      "id": "EX1",
+      "name": "preset vertex/constraint counts",
+      "pass": true,
+      "detail": {
+        "expected": {
+          "drape": {
+            "vertices": 841,
+            "constraints": 4758
+          },
+          "banner": {
+            "vertices": 943,
+            "constraints": 5340
+          },
+          "stress": {
+            "vertices": 841,
+            "constraints": 4758
+          }
+        },
+        "observed": {
+          "drape": {
+            "vertices": 841,
+            "constraints": 4758
+          },
+          "banner": {
+            "vertices": 943,
+            "constraints": 5340
+          },
+          "stress": {
+            "vertices": 841,
+            "constraints": 4758
+          }
+        }
+      }
+    }
+  ]
+}

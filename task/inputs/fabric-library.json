@@ -1,0 +1,41 @@
+{
+  "schema": "atelier.fabric-library.v1",
+  "units": {
+    "arealMass": "kg/m^2",
+    "shearCompliance": "m/N",
+    "bendCompliance": "m/N at Flex 50%",
+    "aero": "1/s",
+    "breakForce": "N per structural edge"
+  },
+  "flexScale": {
+    "softMultiplier": 4,
+    "stiffMultiplier": 0.25,
+    "note": "effective bendCompliance = bendCompliance * multiplier; multiplier interpolates exponentially from stiffMultiplier at Flex 0% to softMultiplier at Flex 100%, so 50% is neutral."
+  },
+  "fabrics": [
+    {
+      "id": "silk",
+      "label": "Mulberry Silk",
+      "arealMass": 0.08,
+      "shearCompliance": 0.8,
+      "bendCompliance": 0.085,
+      "aero": 2.4,
+      "breakForce": 9.0,
+      "color": [242, 211, 158],
+      "sheen": 0.9,
+      "fault": "Tension tears at 9 N; soft, high-sheen folds."
+    },
+    {
+      "id": "denim",
+      "label": "Raw Denim",
+      "arealMass": 0.38,
+      "shearCompliance": 0.3,
+      "bendCompliance": 0.012,
+      "aero": 1.35,
+      "breakForce": 40.0,
+      "color": [92, 121, 174],
+      "sheen": 0.22,
+      "fault": "Heavy twill: 40 N tear threshold, low sheen."
+    }
+  ]
+}

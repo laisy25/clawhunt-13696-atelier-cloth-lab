@@ -1,0 +1,231 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="Design direction for Atelier Cloth Lab: dark stage with a draped silk cloth over a sphere and a 392 pixel control panel on the right.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c121b"/>
+      <stop offset="0.55" stop-color="#080c13"/>
+      <stop offset="1" stop-color="#04060a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.36" cy="0.32" r="0.62">
+      <stop offset="0" stop-color="#7096be" stop-opacity="0.18"/>
+      <stop offset="0.5" stop-color="#324664" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#10141c"/>
+      <stop offset="1" stop-color="#0b0e14"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2d39e"/>
+      <stop offset="0.55" stop-color="#dcb57c"/>
+      <stop offset="1" stop-color="#b78c58"/>
+    </linearGradient>
+    <radialGradient id="sphere" cx="0.36" cy="0.32" r="0.72">
+      <stop offset="0" stop-color="#46566d"/>
+      <stop offset="0.38" stop-color="#2b3647"/>
+      <stop offset="0.8" stop-color="#141b26"/>
+      <stop offset="1" stop-color="#090d14"/>
+    </radialGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2f6f73"/>
+      <stop offset="0.34" stop-color="#d8b56e"/>
+      <stop offset="0.62" stop-color="#e06a45"/>
+      <stop offset="0.82" stop-color="#c42c42"/>
+      <stop offset="1" stop-color="#fae8d2"/>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="22"/></filter>
+    <style>
+      .eyebrow { font: 600 10px ui-monospace, Consolas, monospace; letter-spacing: 2.4px; fill: #e4ba78; text-transform: uppercase; }
+      .h1 { font: 500 56px "Iowan Old Style", "Palatino Linotype", Georgia, serif; fill: #ebe5d9; }
+      .note { font: 400 13px "Segoe UI", system-ui, sans-serif; fill: #a6a29a; }
+      .hud { font: 500 10px ui-monospace, Consolas, monospace; letter-spacing: 0.6px; fill: #6e6b65; }
+      .brand { font: 500 20px "Iowan Old Style", "Palatino Linotype", Georgia, serif; letter-spacing: 3.4px; fill: #ebe5d9; }
+      .small { font: 500 10px ui-monospace, Consolas, monospace; letter-spacing: 1.5px; fill: #6e6b65; }
+      .lede { font: 400 13px "Segoe UI", system-ui, sans-serif; fill: #8d8a83; }
+      .label { font: 400 12px "Segoe UI", system-ui, sans-serif; fill: #b7b2a9; }
+      .value { font: 500 11px ui-monospace, Consolas, monospace; fill: #e4ba78; }
+      .seg { font: 500 11px "Segoe UI", system-ui, sans-serif; fill: #8d8a83; }
+      .seg-on { font: 600 11px "Segoe UI", system-ui, sans-serif; fill: #e4ba78; }
+      .stat-label { font: 400 11px "Segoe UI", system-ui, sans-serif; fill: #6e6b65; }
+      .stat-value { font: 500 11px ui-monospace, Consolas, monospace; fill: #d5d0c6; }
+      .btn { font: 600 12px "Segoe UI", system-ui, sans-serif; fill: #17120a; }
+      .btn-ghost { font: 500 12px "Segoe UI", system-ui, sans-serif; fill: #d8d3c9; }
+      .token { font: 400 9px ui-monospace, Consolas, monospace; fill: #8d8a83; }
+      .anno { font: 400 9px ui-monospace, Consolas, monospace; fill: #e4ba78; letter-spacing: 0.5px; }
+    </style>
+  </defs>
+
+  <!-- stage -->
+  <rect width="1048" height="900" fill="url(#bg)"/>
+  <rect width="1048" height="900" fill="url(#glow)"/>
+  <ellipse cx="540" cy="820" rx="420" ry="60" fill="#000" opacity="0.35" filter="url(#blur)"/>
+
+  <!-- floor grid -->
+  <g stroke="#96afcd" stroke-opacity="0.09" stroke-width="1">
+    <path d="M40 690 L1030 690 M40 730 L1030 730 M40 780 L1030 780 M40 840 L1030 840"/>
+    <path d="M90 665 L40 870 M200 665 L170 880 M320 665 L330 880 M440 665 L490 880 M560 665 L650 880 M680 665 L800 880 M800 665 L930 880"/>
+  </g>
+
+  <!-- shadow under form -->
+  <ellipse cx="768" cy="802" rx="176" ry="34" fill="#000" opacity="0.55" filter="url(#blur)"/>
+
+  <!-- sphere -->
+  <circle cx="760" cy="520" r="148" fill="url(#sphere)" stroke="#cdbea0" stroke-opacity="0.18"/>
+  <path d="M700 386 A150 150 0 0 1 888 478" fill="none" stroke="#e6c48a" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- cloth (draped mesh) -->
+  <g>
+    <path d="M232 190 C390 196 588 196 692 188 C694 300 668 420 636 520 C612 592 596 640 556 660 C500 690 436 618 372 548 C310 480 262 344 232 190 Z" fill="url(#silk)" opacity="0.97"/>
+    <g fill="none" stroke="#4f3c22" stroke-opacity="0.34" stroke-width="1">
+      <path d="M232 190 C262 344 310 480 372 548 C436 618 500 690 556 660"/>
+      <path d="M280 190 C304 340 350 466 404 534 C462 604 514 668 562 648"/>
+      <path d="M328 190 C350 328 392 448 442 514 C494 582 538 642 574 628"/>
+      <path d="M376 190 C396 312 432 426 478 488 C522 548 556 606 584 598"/>
+      <path d="M424 192 C440 300 472 402 512 460 C548 512 576 566 596 560"/>
+      <path d="M472 194 C484 288 512 378 546 430 C574 474 594 522 606 514"/>
+      <path d="M520 195 C530 276 550 352 578 400 C598 436 610 476 616 468"/>
+      <path d="M568 195 C574 262 588 326 606 368 C618 396 624 428 626 422"/>
+      <path d="M616 194 C620 246 628 294 638 326 C644 346 648 366 648 362"/>
+      <path d="M664 191 C666 232 670 268 674 290 C676 302 678 312 678 310"/>
+    </g>
+    <g fill="none" stroke="#4f3c22" stroke-opacity="0.3" stroke-width="1">
+      <path d="M240 260 C392 268 600 266 694 254"/>
+      <path d="M248 330 C390 340 612 336 700 318"/>
+      <path d="M262 400 C386 414 604 410 688 388"/>
+      <path d="M286 466 C390 482 590 480 664 462"/>
+      <path d="M326 526 C408 544 556 550 632 536"/>
+      <path d="M392 584 C454 602 524 612 586 600"/>
+    </g>
+  </g>
+  <!-- clip markers -->
+  <g fill="#f4cf92">
+    <circle cx="232" cy="190" r="4"/>
+    <circle cx="462" cy="192" r="4"/>
+    <circle cx="692" cy="188" r="4"/>
+  </g>
+
+  <!-- stage header -->
+  <text x="30" y="46" class="eyebrow">ATELIER 01 · TEXTILE MOTION STUDY</text>
+  <text x="30" y="104" class="h1">Drape Study</text>
+  <text x="30" y="130" class="note">Silk scarf held by three clips, pushed onto a dress form by a 6</text>
+  <text x="30" y="148" class="note">m/s wind.</text>
+
+  <!-- HUD -->
+  <text x="30" y="876" class="hud">— FPS   T 2.50 S   841 VERTS   HASH 3862118D</text>
+  <text x="822" y="876" class="hud">Grab — drag the fabric to pull it</text>
+
+  <!-- legend -->
+  <g>
+    <rect x="856" y="786" width="168" height="68" rx="10" fill="#080b10" fill-opacity="0.72" stroke="#ffffff" stroke-opacity="0.1"/>
+    <text x="868" y="806" class="small">EDGE STRAIN</text>
+    <rect x="868" y="816" width="144" height="6" rx="3" fill="url(#deck)"/>
+    <text x="868" y="838" class="token">0</text>
+    <text x="932" y="838" class="token">10</text>
+    <text x="994" y="838" class="token">20%</text>
+  </g>
+
+  <!-- tokens -->
+  <g transform="translate(30, 820)">
+    <rect width="16" height="16" rx="4" fill="#070a0f" stroke="#ffffff" stroke-opacity="0.18"/>
+    <rect x="22" width="16" height="16" rx="4" fill="#0e1219" stroke="#ffffff" stroke-opacity="0.18"/>
+    <rect x="44" width="16" height="16" rx="4" fill="#e4ba78"/>
+    <rect x="66" width="16" height="16" rx="4" fill="#ebe5d9"/>
+    <rect x="88" width="16" height="16" rx="4" fill="#8d8a83"/>
+    <rect x="110" width="16" height="16" rx="4" fill="#2f6f73"/>
+    <text x="0" y="34" class="token">#070A0F  #0E1219  #E4BA78  #EBE5D9  #8D8A83  #2F6F73</text>
+  </g>
+
+  <!-- annotation -->
+  <text x="740" y="44" class="anno">STAGE = 1fr · DESIGN MOCK · NOT PIXEL-EXACT</text>
+
+  <!-- panel -->
+  <rect x="1048" y="0" width="392" height="900" fill="url(#panel)"/>
+  <line x1="1048" y1="0" x2="1048" y2="900" stroke="#ffffff" stroke-opacity="0.09"/>
+
+  <!-- brand row -->
+  <rect x="1072" y="24" width="34" height="34" rx="9" fill="#e4ba780f" stroke="#e4ba78" stroke-opacity="0.42"/>
+  <text x="1081" y="47" fill="#e4ba78" font-size="17">◈</text>
+  <text x="1117" y="40" class="brand">ATELIER</text>
+  <text x="1117" y="54" class="small">CLOTH LAB / 01</text>
+  <rect x="1314" y="26" width="82" height="22" rx="11" fill="none" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="1324" y="41" class="small">XPBD · 60 HZ</text>
+
+  <text x="1072" y="86" class="lede">A live cloth study. Pin it, pull it, cut it, and watch strain travel</text>
+  <text x="1072" y="104" class="lede">through the weave.</text>
+
+  <!-- study -->
+  <text x="1072" y="136" class="small">STUDY</text>
+  <rect x="1072" y="146" width="344" height="40" rx="10" fill="#121722" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="1086" y="171" class="label">Drape Study</text>
+  <path d="M1392 164 l6 6 l6 -6" fill="none" stroke="#e4ba78" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- sliders -->
+  <g>
+    <text x="1072" y="218" class="label">Wind</text><text x="1392" y="218" text-anchor="end" class="value">6.0 m/s</text>
+    <rect x="1072" y="226" width="344" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.12"/>
+    <rect x="1072" y="226" width="126" height="3" rx="1.5" fill="#e4ba78"/>
+    <circle cx="1198" cy="227.5" r="7" fill="#e4ba78"/>
+
+    <text x="1072" y="266" class="label">Gravity</text><text x="1392" y="266" text-anchor="end" class="value">9.8 m/s²</text>
+    <rect x="1072" y="274" width="344" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.12"/>
+    <rect x="1072" y="274" width="170" height="3" rx="1.5" fill="#e4ba78"/>
+    <circle cx="1242" cy="275.5" r="7" fill="#e4ba78"/>
+
+    <text x="1072" y="314" class="label">Damping</text><text x="1392" y="314" text-anchor="end" class="value">0.34 /s</text>
+    <rect x="1072" y="322" width="344" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.12"/>
+    <rect x="1072" y="322" width="62" height="3" rx="1.5" fill="#e4ba78"/>
+    <circle cx="1134" cy="323.5" r="7" fill="#e4ba78"/>
+
+    <text x="1072" y="362" class="label">Flex</text><text x="1392" y="362" text-anchor="end" class="value">50%</text>
+    <rect x="1072" y="370" width="344" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.12"/>
+    <rect x="1072" y="370" width="172" height="3" rx="1.5" fill="#e4ba78"/>
+    <circle cx="1244" cy="371.5" r="7" fill="#e4ba78"/>
+  </g>
+
+  <!-- fabric -->
+  <text x="1072" y="408" class="small">FABRIC</text>
+  <rect x="1072" y="418" width="344" height="36" rx="10" fill="#090c12" stroke="#ffffff" stroke-opacity="0.05"/>
+  <rect x="1076" y="422" width="166" height="28" rx="7" fill="#e4ba7814" stroke="#e4ba78" stroke-opacity="0.28"/>
+  <text x="1134" y="441" class="seg-on">Silk</text>
+  <text x="1332" y="441" class="seg">Denim</text>
+
+  <!-- view -->
+  <text x="1072" y="478" class="small">VIEW</text>
+  <rect x="1072" y="488" width="344" height="36" rx="10" fill="#090c12" stroke="#ffffff" stroke-opacity="0.05"/>
+  <rect x="1076" y="492" width="111" height="28" rx="7" fill="#e4ba7814" stroke="#e4ba78" stroke-opacity="0.28"/>
+  <text x="1101" y="511" class="seg-on">Shaded</text>
+  <text x="1218" y="511" class="seg">Strain</text>
+  <text x="1310" y="511" class="seg">Wire</text>
+
+  <!-- pointer -->
+  <text x="1072" y="548" class="small">POINTER</text>
+  <rect x="1072" y="558" width="344" height="36" rx="10" fill="#090c12" stroke="#ffffff" stroke-opacity="0.05"/>
+  <rect x="1076" y="562" width="111" height="28" rx="7" fill="#e4ba7814" stroke="#e4ba78" stroke-opacity="0.28"/>
+  <text x="1105" y="581" class="seg-on">Grab</text>
+  <text x="1218" y="581" class="seg">Cut</text>
+  <text x="1322" y="581" class="seg">Pin</text>
+
+  <!-- actions -->
+  <rect x="1072" y="612" width="108" height="34" rx="9" fill="#e4ba78"/>
+  <text x="1104" y="634" class="btn">Play</text>
+  <rect x="1190" y="612" width="108" height="34" rx="9" fill="#ffffff" fill-opacity="0.02" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="1222" y="634" class="btn-ghost">Gust</text>
+  <rect x="1308" y="612" width="108" height="34" rx="9" fill="#ffffff" fill-opacity="0.02" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="1338" y="634" class="btn-ghost">Reset</text>
+
+  <!-- readouts -->
+  <g>
+    <line x1="1072" y1="672" x2="1416" y2="672" stroke="#ffffff" stroke-opacity="0.06"/>
+    <text x="1072" y="692" class="stat-label">Active edges</text><text x="1220" y="692" text-anchor="end" class="stat-value">4758</text>
+    <text x="1260" y="692" class="stat-label">Pins</text><text x="1416" y="692" text-anchor="end" class="stat-value">3</text>
+    <line x1="1072" y1="704" x2="1416" y2="704" stroke="#ffffff" stroke-opacity="0.045"/>
+    <text x="1072" y="722" class="stat-label">Torn / cut</text><text x="1220" y="722" text-anchor="end" class="stat-value">0 / 0</text>
+    <text x="1260" y="722" class="stat-label">Kinetic energy</text><text x="1416" y="722" text-anchor="end" class="stat-value">0.9 mJ</text>
+    <line x1="1072" y1="734" x2="1416" y2="734" stroke="#ffffff" stroke-opacity="0.045"/>
+    <text x="1072" y="752" class="stat-label">Mean strain</text><text x="1220" y="752" text-anchor="end" class="stat-value">0.20%</text>
+    <text x="1260" y="752" class="stat-label">Peak strain</text><text x="1416" y="752" text-anchor="end" class="stat-value">10.6%</text>
+  </g>
+
+  <text x="1072" y="784" class="small">XPBD · 6 SUBSTEPS · 4 ITERATIONS · FIXED 1/60 S</text>
+  <text x="1072" y="806" class="token">SPACE pause · R reset · G gust · 1–3 view</text>
+  <text x="1072" y="830" class="token">Panel = 392 px fixed on desktop; stacks below the stage under 920 px.</text>
+</svg>

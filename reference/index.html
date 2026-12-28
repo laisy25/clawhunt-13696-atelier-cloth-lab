@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atelier Cloth Lab · XPBD motion study</title>
+  <meta name="description" content="An interactive, deterministic cloth simulation lab: XPBD fabric, wind, sphere collision, tearing and strain visualisation.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1118'/%3E%3Cpath d='M16 5l10 11-10 11L6 16z' fill='none' stroke='%23e4ba78' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app">
+    <main class="stage">
+      <canvas id="scene" role="img" aria-label="Interactive cloth simulation. A pinned fabric sheet moves in wind and can drape over a sphere; use the controls to change fabric, wind, gravity and view."></canvas>
+
+      <header class="stage-head">
+        <p class="eyebrow">Atelier 01 · Textile motion study</p>
+        <h1 id="scene-title">Drape Study</h1>
+        <p class="scene-note" id="scene-note">Silk scarf held by three clips, pushed onto a dress form by a 6 m/s wind.</p>
+      </header>
+
+      <div class="stage-meta" aria-hidden="true">
+        <span><b id="hud-fps">–</b> fps</span>
+        <span>t <b id="hud-time">0.00</b> s</span>
+        <span><b id="hud-verts">–</b> verts</span>
+        <span>hash <b id="hud-hash">–</b></span>
+      </div>
+
+      <div class="legend" id="legend" hidden>
+        <span class="legend-title">Edge strain</span>
+        <span class="legend-bar" aria-hidden="true"></span>
+        <span class="legend-ticks"><i>0</i><i>10</i><i>20%</i></span>
+      </div>
+
+      <p class="mode-hint" id="mode-hint">Grab — drag the fabric to pull it</p>
+    </main>
+
+    <aside class="panel" aria-label="Simulation controls">
+      <div class="brand-row">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <div class="brand-text">
+          <p class="brand">ATELIER</p>
+          <p class="brand-sub">CLOTH LAB / 01</p>
+        </div>
+        <span class="pill">XPBD · 60 Hz</span>
+      </div>
+
+      <p class="lede">A live cloth study. Pin it, pull it, cut it, and watch strain travel through the weave.</p>
+
+      <section class="block" aria-labelledby="study-label">
+        <label class="control-label" id="study-label" for="scene-select">Study</label>
+        <div class="select-wrap">
+          <select id="scene-select">
+            <option value="drape">Drape Study</option>
+            <option value="banner">Wind Banner</option>
+            <option value="stress">Corner Stress</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="block sliders" aria-label="Simulation parameters">
+        <div class="slider-row">
+          <label for="wind">Wind <output id="wind-out" for="wind">6.0 m/s</output></label>
+          <input id="wind" type="range" min="0" max="16" step="0.5" value="6" autocomplete="off">
+        </div>
+        <div class="slider-row">
+          <label for="gravity">Gravity <output id="gravity-out" for="gravity">9.8 m/s²</output></label>
+          <input id="gravity" type="range" min="0" max="20" step="0.1" value="9.8" autocomplete="off">
+        </div>
+        <div class="slider-row">
+          <label for="damping">Damping <output id="damping-out" for="damping">0.34 /s</output></label>
+          <input id="damping" type="range" min="0" max="2" step="0.02" value="0.34" autocomplete="off">
+        </div>
+        <div class="slider-row">
+          <label for="bend" title="Higher flex makes the bend constraints softer.">Flex <output id="bend-out" for="bend">50%</output></label>
+          <input id="bend" type="range" min="0" max="100" step="1" value="50" autocomplete="off">
+        </div>
+      </section>
+
+      <section class="block seg-block" aria-label="Fabric">
+        <span class="control-label" id="material-label">Fabric</span>
+        <div class="seg" role="radiogroup" aria-labelledby="material-label">
+          <label><input type="radio" name="material" value="silk" checked><span>Silk</span></label>
+          <label><input type="radio" name="material" value="denim"><span>Denim</span></label>
+        </div>
+      </section>
+
+      <section class="block seg-block" aria-label="View">
+        <span class="control-label" id="view-label">View</span>
+        <div class="seg" role="radiogroup" aria-labelledby="view-label">
+          <label><input type="radio" name="view" value="shaded" checked><span>Shaded</span></label>
+          <label><input type="radio" name="view" value="strain"><span>Strain</span></label>
+          <label><input type="radio" name="view" value="wire"><span>Wire</span></label>
+        </div>
+      </section>
+
+      <section class="block seg-block" aria-label="Pointer mode">
+        <span class="control-label" id="mode-label">Pointer</span>
+        <div class="seg" role="radiogroup" aria-labelledby="mode-label">
+          <label><input type="radio" name="mode" value="grab" checked><span>Grab</span></label>
+          <label><input type="radio" name="mode" value="cut"><span>Cut</span></label>
+          <label><input type="radio" name="mode" value="pin"><span>Pin</span></label>
+        </div>
+      </section>
+
+      <section class="actions" aria-label="Simulation actions">
+        <button id="pause" type="button" aria-pressed="false">Pause</button>
+        <button id="gust" type="button">Gust</button>
+        <button id="reset" type="button">Reset</button>
+      </section>
+
+      <section class="readouts" aria-label="Live measurements">
+        <div class="readout"><span>Active edges</span><b id="stat-edges">–</b></div>
+        <div class="readout"><span>Pins</span><b id="stat-pins">–</b></div>
+        <div class="readout"><span>Torn / cut</span><b id="stat-tears">–</b></div>
+        <div class="readout"><span>Kinetic energy</span><b id="stat-ke">–</b></div>
+        <div class="readout"><span>Mean strain</span><b id="stat-strain">–</b></div>
+        <div class="readout"><span>Peak strain</span><b id="stat-maxstrain">–</b></div>
+      </section>
+
+      <p class="model-line">XPBD · 6 substeps · 4 iterations · fixed 1/60 s</p>
+      <p class="shortcuts"><kbd>Space</kbd> pause · <kbd>R</kbd> reset · <kbd>G</kbd> gust · <kbd>1</kbd>–<kbd>3</kbd> view</p>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </aside>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

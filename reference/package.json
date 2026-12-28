@@ -1,0 +1,17 @@
+{
+  "name": "atelier-cloth-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic XPBD cloth simulation lab - zero-dependency reference implementation for B1 Visual Coding order 13696.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "verify": "node scripts/verify.mjs",
+    "e2e": "node scripts/e2e.mjs"
+  }
+}

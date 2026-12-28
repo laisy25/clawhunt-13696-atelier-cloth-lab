@@ -1,0 +1,96 @@
+{
+  "schema": "atelier.scene-presets.v1",
+  "defaultScene": "drape",
+  "fixedStep": {
+    "dt": 0.016666666666666666,
+    "substeps": 6,
+    "iterations": 4,
+    "note": "1/60 s fixed frame, six XPBD substeps, four constraint iterations per substep."
+  },
+  "wind": {
+    "direction": [0.72, 0, -0.69],
+    "note": "Base direction in world space, plus a seeded, time-varying gust/turbulence modulation. Wind is disabled at 0 m/s."
+  },
+  "scenes": [
+    {
+      "id": "drape",
+      "label": "Drape Study",
+      "note": "Silk scarf held by three clips, pushed onto a dress form by a 6 m/s wind.",
+      "cols": 28,
+      "rows": 28,
+      "width": 1.5,
+      "height": 1.5,
+      "topY": 0.9,
+      "pins": [[0, 0], [14, 0], [28, 0]],
+      "material": "silk",
+      "wind": 6,
+      "gravity": 9.81,
+      "damping": 0.34,
+      "bend": 50,
+      "sphere": {
+        "center": [0.88, -0.25, -0.62],
+        "radius": 0.55,
+        "friction": 0.35
+      },
+      "floor": -0.95,
+      "view": "shaded",
+      "camera": {
+        "position": [1.15, 0.35, 3.45],
+        "target": [0.3, 0.05, 0],
+        "fov": 35
+      }
+    },
+    {
+      "id": "banner",
+      "label": "Wind Banner",
+      "note": "Denim banner clipped along its top edge, free to billow in a 9 m/s crosswind.",
+      "cols": 40,
+      "rows": 22,
+      "width": 2.0,
+      "height": 1.1,
+      "topY": 0.86,
+      "pins": [[0, 0], [4, 0], [8, 0], [12, 0], [16, 0], [20, 0], [24, 0], [28, 0], [32, 0], [36, 0], [40, 0]],
+      "material": "denim",
+      "wind": 9,
+      "gravity": 9.81,
+      "damping": 0.46,
+      "bend": 62,
+      "sphere": null,
+      "floor": -0.95,
+      "view": "shaded",
+      "camera": {
+        "position": [1.0, 0.35, 4.1],
+        "target": [0.15, 0.2, 0],
+        "fov": 34
+      }
+    },
+    {
+      "id": "stress",
+      "label": "Corner Stress",
+      "note": "Silk sheet held at four corners, 11 m/s2 gravity and a 10 m/s gusting wind; strain view.",
+      "cols": 28,
+      "rows": 28,
+      "width": 1.5,
+      "height": 1.5,
+      "topY": 0.9,
+      "pins": [[0, 0], [28, 0], [0, 28], [28, 28]],
+      "material": "silk",
+      "wind": 10,
+      "gravity": 11,
+      "damping": 0.28,
+      "bend": 38,
+      "sphere": {
+        "center": [0.88, -0.25, -0.62],
+        "radius": 0.55,
+        "friction": 0.35
+      },
+      "floor": -0.95,
+      "view": "strain",
+      "camera": {
+        "position": [1.15, 0.35, 3.45],
+        "target": [0.3, 0.05, 0],
+        "fov": 35
+      }
+    }
+  ]
+}
