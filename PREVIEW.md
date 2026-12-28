@@ -2,7 +2,7 @@
 
 **Preview date:** 2026-12-28 (Asia/Shanghai)  
 **Public preview:** https://laisy25.github.io/clawhunt-13696-atelier-cloth-lab/  
-**Preview build:** `gh-pages` branch (commit `349033a`), built from the `reference/` directory of code commit `c8ea54c4d188123a385ce223f347dbfa8fa5d762`.  
+**Preview build:** `gh-pages` branch (commit `55c1d3c`), built from the `reference/` directory of code commit `4b41bb9320f08b31fcc77bf99e496b6bb04c2c18`.  
 **Full package:** the same repository's `main` branch (task/, reference/, docs/, licenses, acceptance mapping and evidence; final main commit is in the delivery text).
 
 The preview is the live, zero-dependency app. It includes the three study presets, Silk/Denim, Grab/Cut/Pin, the side-seam module, deterministic URL/`#state` snapshots, keyboard operation and the finale stations.
