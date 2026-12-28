@@ -30,7 +30,7 @@
 | F4 | 否 | Wind / Gravity / Damping / Flex 滑块即时改写求解器，显示带单位的值（m/s、m/s²、/s、%），并夹紧到范围；Flex 只改弯曲顺应性。 | 拖动每个滑块，核对 `solver.config` 与输出文本；Flex=0/100 时弯曲约束 alpha 分别为 `FABRICS[material].bendCompliance × 0.25/4`。 |
 | F5 | 否 | Gust 产生 1.4 s、+6 m/s 的平滑脉冲并衰减到 0；暂停时按 Gust 会恢复播放；不产生 NaN；Drape/Banner 可见响应。 | 风为 0 时 `triggerGust()`；0.7 s 后平均 z < -0.05 m 且 timer > 0；再过 1.0 s timer 恰为 0，状态有限。 |
 | F6 | 是 | Grab 拖动时持续抓住按下时选中的质点集，已固定夹点不动；Cut 移除局部约束与对应 quad；Pin 切换夹持；光标与提示随模式变化。 | 用 CDP 鼠标从自由质点拖动：其 z 位移且三个夹点仍在 y=0.9；切 Cut 拖动后 `solver.cut > 0`；切 Pin 点击自由质点，pin 数变化。 |
-| F7 | 是 | scene/material/wind/gravity/damping/bend/view/mode/seed/t/paused 经 URL 往返；`?t=<秒>` 先快进再按需暂停；同一 URL 两次加载 hash 相同；改控件或 pin/cut 后生成的 URL（含序列化状态快照，可在 fragment 中）reload 后 hash 与读数一致；12 s 内快照精确。 | 加载 `?scene=banner&material=silk&wind=8&gravity=9&damping=0.4&bend=70&view=wire&mode=cut&seed=7&t=2&paused=1` 两次比较；暂停时改材质/风，捕获 URL 重载比较 hash 与读数；执行 pin/cut 后捕获重载比较 pins/cut/active/hash；确认 `?t=` 重放仍可用且控件变化后 URL 更新。 |
+| F7 | 是 | scene/material/wind/gravity/damping/bend/view/mode/seed/t/paused 经 URL 往返；`?t=<秒>` 先快进再按需暂停；同一 URL 两次加载 hash 相同；改控件或 pin/cut（含暂停在 t=0）后生成的 URL（含序列化状态快照，可在 fragment 中）reload 后 hash 与读数一致；12 s 内快照精确。 | 加载 `?scene=banner&material=silk&wind=8&gravity=9&damping=0.4&bend=70&view=wire&mode=cut&seed=7&t=2&paused=1` 两次比较；暂停时改材质/风，捕获 URL 重载比较 hash 与读数；执行 pin/cut 后捕获重载比较 pins/cut/active/hash；在 paused t=0 用键盘/鼠标 pin 与键盘 cut 后重载比较；确认 `?t=` 重放仍可用且控件变化后 URL 更新。 |
 | F8 | 否 | Silk/Denim 实时切换会更新质量、风阻、断裂阈值、弯曲顺应性与配色，且不会瞬移粒子；读数显示 active edges、pins、torn/cut、动能、平均/峰值应变，运行中更新、暂停时冻结。 | `setMaterial('denim')` 后核对 `invMass` 与 `aero` 变化、位置不变；在 1×10 条带上触发撕裂；比较 `#stat-*` 与 `solver.getStats()`。 |
 
 ## 定量物理与数据

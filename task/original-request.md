@@ -41,7 +41,7 @@
 
 - 舞台 HUD 显示 FPS、模拟时间、顶点数、8 位十六进制状态 hash（对位置按 1e-6 m 量化后做 FNV-1a 即可，算法可自选但需稳定）。
 - 面板实时显示：Active edges、Pins、Torn / cut、Kinetic energy（mJ）、Mean strain、Peak strain（%）；运行中约每 0.2 s 更新，暂停时冻结。应变统计只算仍生效的结构边。
-- **URL 参数**：`scene`、`material`、`wind`、`gravity`、`damping`、`bend`、`view`、`mode`、`seed`、`t`、`paused`。`t` 是启动时快进的模拟秒数（上限 12 s），`paused=1` 时快进后定格；同一 URL 两次加载必须得到相同的 hash 和读数。改控件或交互（含 pin、cut）后用 `history.replaceState` 把当前状态写回 URL；可在查询串或 fragment 中携带 `state` 等序列化参数，使 12 s 内的当前快照在 reload 后得到相同的 hash 与读数（更晚的时刻不复现）。
+- **URL 参数**：`scene`、`material`、`wind`、`gravity`、`damping`、`bend`、`view`、`mode`、`seed`、`t`、`paused`。`t` 是启动时快进的模拟秒数（上限 12 s），`paused=1` 时快进后定格；同一 URL 两次加载必须得到相同的 hash 和读数。改控件或交互（含 pin、cut，包括暂停在 t=0 时）后用 `history.replaceState` 把当前状态写回 URL；可在查询串或 fragment 中携带 `state` 等序列化参数，使 12 s 内的当前快照在 reload 后得到相同的 hash 与读数（更晚的时刻不复现）。
 - 非法 URL 参数要夹紧或忽略并给出可感知的提示，不能白屏。`prefers-reduced-motion: reduce` 且没有显式 `paused` 时，默认暂停。
 - 物理的确定性优先于画面帧率：渲染帧率变化不得改变固定步进结果；每帧最多补 4 个固定步，避免卡顿后追帧。
 

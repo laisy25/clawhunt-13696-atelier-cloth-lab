@@ -193,10 +193,11 @@ function syncUrlNow() {
   p.set('seed', String(cfg.seed));
   if (state.paused) p.set('paused', '1');
   let hash = '';
-  if (solver.time > 0.005 && solver.time <= LIMITS.t[1]) {
-    p.set('t', String(Math.round(solver.time * 100) / 100));
-    // The potentially large exact state lives in the fragment so it is never
+  if (solver.time <= LIMITS.t[1]) {
+    // Snapshot even at t=0: pin/cut/reduced-motion-paused interactions must
+    // survive a reload. The exact state lives in the fragment so it is never
     // sent to the static server (default HTTP header limits stay small).
+    if (solver.time > 0.005) p.set('t', String(Math.round(solver.time * 100) / 100));
     hash = `#state=${encodeState(solver)}`;
   }
   const url = `${window.location.pathname}?${p.toString()}${hash}`;

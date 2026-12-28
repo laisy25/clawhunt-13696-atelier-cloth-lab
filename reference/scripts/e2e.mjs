@@ -586,6 +586,59 @@ try {
     pinCutUrl.includes('state=') && pinCutExact && pinCutAfter.pins > 3 && pinCutAfter.cut > 0 && hasErrors(),
     { urlHasState: pinCutUrl.includes('state='), urlLength: pinCutUrl.length, exact: pinCutExact, before: pinCutBefore, after: pinCutAfter, errors: runtimeErrors.concat(consoleErrors) });
 
+  // t=0 paused interactions must still write a snapshot: the old condition
+  // only wrote #state when solver.time > 0.005 and lost pin/cut on reload.
+  await navigate(`${base}/?paused=1&scene=drape&mode=pin&seed=5`);
+  const pinsT0Before = await evaluate('window.__clothLab.solver.pinCount()');
+  await evaluate("document.getElementById('scene').focus()");
+  await pressKey('Enter', 'Enter', 13);
+  await sleep(400);
+  const pinsT0Keyboard = await evaluate('window.__clothLab.solver.pinCount()');
+  const t0PinUrl = await evaluate('location.href');
+  const t0PinBefore = await statsNow();
+  await navigate(t0PinUrl);
+  const t0PinAfter = await statsNow();
+  check('E25', 't=0 keyboard pin writes and reloads #state',
+    pinsT0Keyboard > pinsT0Before && t0PinUrl.includes('state=') &&
+    t0PinAfter.pins === pinsT0Keyboard && t0PinAfter.time === 0 &&
+    stateKeys.every((key) => t0PinBefore[key] === t0PinAfter[key]) && hasErrors(),
+    { pinsBefore: pinsT0Before, pinsAfter: pinsT0Keyboard, urlHasState: t0PinUrl.includes('state='), urlLength: t0PinUrl.length, before: t0PinBefore, after: t0PinAfter, errors: runtimeErrors.concat(consoleErrors) });
+
+  await navigate(`${base}/?paused=1&scene=drape&mode=pin&seed=5`);
+  const pinT0Index = 18 * 29 + 14;
+  const pinT0Point = await pointOf(pinT0Index);
+  const pinsT0MouseBefore = await evaluate('window.__clothLab.solver.pinCount()');
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: pinT0Point.x, y: pinT0Point.y, button: 'left', clickCount: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: pinT0Point.x, y: pinT0Point.y, button: 'left', clickCount: 1 });
+  await sleep(400);
+  const pinsT0Mouse = await evaluate('window.__clothLab.solver.pinCount()');
+  const t0MouseUrl = await evaluate('location.href');
+  const t0MouseBefore = await statsNow();
+  await navigate(t0MouseUrl);
+  const t0MouseAfter = await statsNow();
+  check('E26', 't=0 mouse pin writes and reloads #state',
+    pinsT0Mouse > pinsT0MouseBefore && t0MouseUrl.includes('state=') &&
+    t0MouseAfter.pins === pinsT0Mouse && t0MouseAfter.time === 0 &&
+    stateKeys.every((key) => t0MouseBefore[key] === t0MouseAfter[key]) && hasErrors(),
+    { pinsBefore: pinsT0MouseBefore, pinsAfter: pinsT0Mouse, urlHasState: t0MouseUrl.includes('state='), urlLength: t0MouseUrl.length, before: t0MouseBefore, after: t0MouseAfter, errors: runtimeErrors.concat(consoleErrors) });
+
+  await navigate(`${base}/?paused=1&scene=drape&mode=cut&seed=5`);
+  const cutsT0Before = await evaluate('window.__clothLab.solver.cut');
+  await evaluate("document.getElementById('scene').focus()");
+  await pressKey('Enter', 'Enter', 13);
+  await sleep(400);
+  const cutsT0Keyboard = await evaluate('window.__clothLab.solver.cut');
+  const t0CutUrl = await evaluate('location.href');
+  const t0CutBefore = await statsNow();
+  await navigate(t0CutUrl);
+  const t0CutAfter = await statsNow();
+  check('E27', 't=0 keyboard cut writes and reloads #state',
+    cutsT0Keyboard > cutsT0Before && t0CutUrl.includes('state=') &&
+    t0CutAfter.cut === cutsT0Keyboard && t0CutAfter.time === 0 &&
+    t0CutAfter.active === t0CutBefore.active &&
+    stateKeys.every((key) => t0CutBefore[key] === t0CutAfter[key]) && hasErrors(),
+    { cutBefore: cutsT0Before, cutAfter: cutsT0Keyboard, urlHasState: t0CutUrl.includes('state='), urlLength: t0CutUrl.length, before: t0CutBefore, after: t0CutAfter, errors: runtimeErrors.concat(consoleErrors) });
+
   const failed = checks.filter((c) => !c.pass);
   exitCode = failed.length ? 1 : 0;
   const report = {

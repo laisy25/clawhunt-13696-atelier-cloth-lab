@@ -96,8 +96,8 @@
     {
       "id": "F7", "group": "functional", "critical": true,
       "title": "URL reproducibility",
-      "criterion": "scene, material, wind, gravity, damping, bend, view, mode, seed, t and paused round-trip through the URL; ?t=<seconds> fast-forwards then pauses if requested; loading the same URL twice gives the same state hash; after changing a control or pin/cut, the generated URL (with a serialized state snapshot, possibly in the fragment) reloads to the same hash and readouts; snapshots are exact up to 12 s.",
-      "check": "Load ?scene=banner&material=silk&wind=8&gravity=9&damping=0.4&bend=70&view=wire&mode=cut&seed=7&t=2&paused=1 twice and compare hash/state; while paused change material and wind, capture and reload the URL, compare hash and readouts; pin and cut, capture and reload, compare pins/cut/active/hash; confirm ?t=... replay still works and history.replaceState updates the URL."
+      "criterion": "scene, material, wind, gravity, damping, bend, view, mode, seed, t and paused round-trip through the URL; ?t=<seconds> fast-forwards then pauses if requested; loading the same URL twice gives the same state hash; after changing a control or pin/cut (including at paused t=0), the generated URL (with a serialized state snapshot, possibly in the fragment) reloads to the same hash and readouts; snapshots are exact up to 12 s.",
+      "check": "Load ?scene=banner&material=silk&wind=8&gravity=9&damping=0.4&bend=70&view=wire&mode=cut&seed=7&t=2&paused=1 twice and compare hash/state; while paused change material and wind, capture and reload the URL, compare hash and readouts; pin and cut, capture and reload, compare pins/cut/active/hash; at paused t=0 use keyboard and mouse pin and keyboard cut, reload, compare pins/cut/active/hash; confirm ?t=... replay still works and history.replaceState updates the URL."
     },
     {
       "id": "F8", "group": "functional", "critical": false,
