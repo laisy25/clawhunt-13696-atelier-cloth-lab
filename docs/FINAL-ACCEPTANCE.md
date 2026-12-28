@@ -1,7 +1,7 @@
 # 收官综合探索：验收映射与证据
 
 **订单**：ClawHunt #13696 — 布料模拟 · 物理与工程仿真 · 专家  
-**代码提交**：`45c55e9b288e3fb2adc9a991a5a631089e62e413`（功能/测试/侧缝/演示/验收文档；最终仓库提交以交付说明中的 main 提交为准）  
+**代码提交**：`c8ea54c4d188123a385ce223f347dbfa8fa5d762`（功能/测试/侧缝/演示/验收文档；最终仓库提交以交付说明中的 main 提交为准）  
 **验收范围**：原 34 条 rubric（`task/rubric.md/json`）+ 本次追加 D1–D9（`task/inputs/final-acceptance.md`）  
 **性质**：交付方自测与独立复跑入口，不是第三方认证；标注 `external` 的条件仍需买方确认。
 
@@ -55,5 +55,5 @@ PORT=4199 npm start => HTTP 200, title "Atelier Cloth Lab · XPBD motion study"
 ## 6. 预览版本记录
 
 - 预览日期：2026-12-28（Asia/Shanghai）
-- 预览构建：`gh-pages` 分支（提交 `208d996` 起），来源于 `reference/`（代码提交 `45c55e9`）。
+- 预览构建：`gh-pages` 分支（提交 `349033a`），来源于 `reference/`（代码提交 `c8ea54c`）。
 - 预览地址：https://laisy25.github.io/clawhunt-13696-atelier-cloth-lab/ （已验证 HTTP 200，标题 `Atelier Cloth Lab · XPBD motion study`，页面含 `#seam` 与 `#stat-seam`）。如不可访问，完整包可在任何 Node 20+ 环境 `cd reference && npm start` 打开（零依赖）。
