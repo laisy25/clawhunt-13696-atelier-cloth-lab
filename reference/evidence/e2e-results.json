@@ -166,7 +166,7 @@
       "detail": {
         "immediately": {
           "paused": false,
-          "timer": 1.100000000000001
+          "timer": 1.183333333333334
         },
         "after1700ms": {
           "paused": false,
@@ -234,10 +234,10 @@
         "pinsBefore": 3,
         "pinsAfter": 4,
         "pinPoint": {
-          "x": 430.4447326660156,
-          "y": 489.5642395019531,
-          "wx": -0.02724623831885503,
-          "wy": -0.09146105264052343,
+          "x": 429.0739440917969,
+          "y": 490.8653259277344,
+          "wx": -0.03214750267106164,
+          "wy": -0.09603930390517275,
           "wz": 0
         }
       }
@@ -270,8 +270,8 @@
       "detail": {
         "focusedGust": "gust",
         "paused": false,
-        "timer": 0.9500000000000012,
-        "time": 1.949999999999998,
+        "timer": 1.0666666666666678,
+        "time": 1.8333333333333317,
         "errors": []
       }
     },
@@ -539,6 +539,46 @@
           "meanStrain": 5.110331788287058e-17,
           "maxStrain": 6.47630097698008e-16,
           "kineticEnergy": 0,
+          "paused": true
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "E28",
+      "name": "t=12 boundary pin/cut writes and reloads #state",
+      "pass": true,
+      "detail": {
+        "pinsBefore": 3,
+        "pinsAfter": 4,
+        "urlHasState": true,
+        "urlLength": 54946,
+        "before": {
+          "hash": "1883d8fa",
+          "time": 12.000000000000176,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4744,
+          "torn": 0,
+          "cut": 14,
+          "pins": 4,
+          "meanStrain": 0.003990599891333814,
+          "maxStrain": 0.0738261207300886,
+          "kineticEnergy": 0.000440794672362369,
+          "paused": true
+        },
+        "after": {
+          "hash": "1883d8fa",
+          "time": 12.000000000000176,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4744,
+          "torn": 0,
+          "cut": 14,
+          "pins": 4,
+          "meanStrain": 0.003990599891333814,
+          "maxStrain": 0.0738261207300886,
+          "kineticEnergy": 0.000440794672362369,
           "paused": true
         },
         "errors": []

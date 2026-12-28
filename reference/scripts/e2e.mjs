@@ -639,6 +639,30 @@ try {
     stateKeys.every((key) => t0CutBefore[key] === t0CutAfter[key]) && hasErrors(),
     { cutBefore: cutsT0Before, cutAfter: cutsT0Keyboard, urlHasState: t0CutUrl.includes('state='), urlLength: t0CutUrl.length, before: t0CutBefore, after: t0CutAfter, errors: runtimeErrors.concat(consoleErrors) });
 
+  // 720 ticks of 1/60 s accumulate to 12.000000000000176, just above the
+  // documented 12 s endpoint. The snapshot condition must include it.
+  await navigate(`${base}/?t=12&paused=1&scene=drape&seed=5&mode=pin`);
+  const t12PinsBefore = await evaluate('window.__clothLab.solver.pinCount()');
+  await evaluate("document.getElementById('scene').focus()");
+  await pressKey('Enter', 'Enter', 13);
+  await sleep(300);
+  const t12Pins = await evaluate('window.__clothLab.solver.pinCount()');
+  await evaluate("document.querySelector('input[name=\"mode\"][value=\"cut\"]').click()");
+  await sleep(150);
+  await evaluate("document.getElementById('scene').focus()");
+  await pressKey('Enter', 'Enter', 13);
+  await sleep(500);
+  const t12Url = await evaluate('location.href');
+  const t12Before = await statsNow();
+  await navigate(t12Url);
+  const t12After = await statsNow();
+  check('E28', 't=12 boundary pin/cut writes and reloads #state',
+    t12Pins > t12PinsBefore && t12Before.cut > 0 && t12Url.includes('state=') &&
+    t12After.pins === t12Pins && t12After.cut === t12Before.cut &&
+    t12After.time === t12Before.time &&
+    stateKeys.every((key) => t12Before[key] === t12After[key]) && hasErrors(),
+    { pinsBefore: t12PinsBefore, pinsAfter: t12Pins, urlHasState: t12Url.includes('state='), urlLength: t12Url.length, before: t12Before, after: t12After, errors: runtimeErrors.concat(consoleErrors) });
+
   const failed = checks.filter((c) => !c.pass);
   exitCode = failed.length ? 1 : 0;
   const report = {

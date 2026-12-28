@@ -24,7 +24,7 @@
 | B2（F3/F7） | 依次加载三个预设；分别加载同一 URL 两次（例如 `?scene=banner&material=silk&wind=8&gravity=9&damping=0.4&bend=70&view=wire&mode=cut&seed=7&t=2&paused=1`）。 | 控件值为预设/URL 值；两次 hash 相同；Reset 后与全新加载同场景 hash 相同。 |
 | B3（F4/F5/F8） | 改滑块、点 Gust、切材质、切视图；运行/暂停对比读数。 | 配置与输出文本同步；Gust 在 0.7 s 处平均 z < −0.05 且随后回落；材质切换不瞬移；读数与 `getStats()` 一致，暂停时不变。 |
 | B4（F6/V） | 1440×900 与 390×844 截图；Grab 拖动、Cut 划线、Pin 点击；读取 `scrollWidth`。 | 视觉项按 rubric V1–V5；Grab 后自由质点移动且夹点不动；Cut 后 `cut>0` 且出现缺口；Pin 计数变化；`scrollWidth ≤ 视口宽`。 |
-| B5（F7/V6） | 暂停时把材质切到 Denim、风调到 12，再执行 Pin 与 Cut；每次捕获 `location.href`、导航回该 URL，比较 hash、时间、active、pins、torn/cut、平均/峰值应变与动能；另在 `?paused=1` 的 t=0 用键盘/鼠标 Pin、键盘 Cut 后重载比较 pins/cut/active/hash；另聚焦 Reset/Gust 按 Space，Tab 到 canvas 用方向键与 Enter 执行三种 Pointer 模式。 | 重载后 hash 与上述读数逐项相同（状态快照精确，含 t=0 的 pin/cut）；URL 含 `state` 快照（可在 `#` fragment）；聚焦按钮的 Space 激活原生按钮（Reset 时间归零、Gust timer>0，不触发全局暂停）；canvas 的键盘抓取/剪断/夹持均生效。 |
+| B5（F7/V6） | 暂停时把材质切到 Denim、风调到 12，再执行 Pin 与 Cut；每次捕获 `location.href`、导航回该 URL，比较 hash、时间、active、pins、torn/cut、平均/峰值应变与动能；另在 `?paused=1` 的 t=0 用键盘/鼠标 Pin、键盘 Cut 后重载比较 pins/cut/active/hash；另在 `?t=12&paused=1` 执行 Pin+Cut 后重载比较（覆盖 720 tick 累计 12.000000000000176 的对应处理）；另聚焦 Reset/Gust 按 Space，Tab 到 canvas 用方向键与 Enter 执行三种 Pointer 模式。 | 重载后 hash 与上述读数逐项相同（状态快照精确，含 t=0 与 t=12 的 pin/cut）；URL 含 `state` 快照（可在 `#` fragment）；聚焦按钮的 Space 激活原生按钮（Reset 时间归零、Gust timer>0，不触发全局暂停）；canvas 的键盘抓取/剪断/夹持均生效。 |
 
 ## 复跑方式
 

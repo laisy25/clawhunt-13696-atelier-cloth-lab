@@ -38,13 +38,13 @@ reference/
   tests/                        node:test：config、solver、静态/可访问性/题包树
   scripts/serve.mjs             零依赖静态服务器
   scripts/verify.mjs            定量验收 → evidence/verify-results.json
-  scripts/e2e.mjs               可选 Chrome DevTools 浏览器检查（27 项）
+  scripts/e2e.mjs               可选 Chrome DevTools 浏览器检查（28 项）
   evidence/                     verify / e2e 的机器可读结果
 
 docs/
   verification-report.md        实测报告（命令、数字、截图清单、未验证项）
   TRACEABILITY.md               5 条买方验收标准 + 34 条 rubric → 证据/检查
-  e2e-results.json              浏览器检查结果（27/27）
+  e2e-results.json              浏览器检查结果（28/28）
   SHA256SUMS.txt                包内文件 SHA-256
   screenshots/                  desktop / strain / wire / banner / mobile
 ```
@@ -54,7 +54,7 @@ docs/
 | 买方标准 | 交付与结果 | 复核入口 |
 |---|---|---|
 | 1. 四部分齐全、同一目录/仓库 | `task/`（需求、inputs、rubric）+ `reference/`（完整可运行实现、测试、验证）+ 文档与证据；README 为总索引 | 本文件目录树；`docs/TRACEABILITY.md` |
-| 2. 干净环境可启动、与需求逐条对应、达可交付水准 | 零依赖；`npm test` **33/33**；`npm run verify` **17/17**；`npm run e2e` **27/27**（Chrome headless）；默认 Drape 在 1440×900 与 390×844 渲染；`?t=2.5&paused=1` 重放、控件/交互后（含 t=0 pin/cut）`#state=` 快照 reload 得到相同 hash/读数 | 下文「复跑」；`reference/README.md`；`docs/verification-report.md` |
+| 2. 干净环境可启动、与需求逐条对应、达可交付水准 | 零依赖；`npm test` **33/33**；`npm run verify` **17/17**；`npm run e2e` **28/28**（Chrome headless）；默认 Drape 在 1440×900 与 390×844 渲染；`?t=2.5&paused=1` 重放、控件/交互后（含 t=0 pin/cut）`#state=` 快照 reload 得到相同 hash/读数 | 下文「复跑」；`reference/README.md`；`docs/verification-report.md` |
 | 3. rubric 对视觉/功能/定量各有是/否条件 | 34 条（V7 + F8 + Q14 + S5），其中 19 条关键项；每条含可观察条件与检查方法；通过规则：关键项全「是」且 ≥31/34 | `task/rubric.md`、`task/rubric.json`；逐项证据 `docs/TRACEABILITY.md` |
 | 4. 素材来源与授权覆盖训练、允许改写 | 来源路径：真实公开项目 PositionBasedDynamics（Jan Bender；MIT；commit 可查）的 Web 教学化改编；Web 改编/三场景/面料表/设计/参考实现/测试/文档为本单 AI 代理编写并披露；原创代码 MIT、文档/数据/设计 CC BY 4.0、源项目 MIT 许可随包；依许可条款可用于训练/评测/改写（原文未逐字列明 AI 训练，未单独书面授权/豁免）；无真实数据/凭证/PII | `SOURCES_AND_LICENSES.md`、`task/inputs/source-project.md`、`LICENSE-PBD.txt`、`LICENSE-CODE.txt`、`LICENSE-DOCS.md`、`LICENSE-CC-BY-4.0.txt` |
 | 5. 属于指定场景/题型、不与其他单重复 | 布料模拟（XPBD）· 物理与工程仿真 · 专家；PBD 来源项目的 Web 改编 + 本单原创场景/数据/代码；本地可检索的 670 条历史题目索引按 `布料/cloth/XPBD/fabric/textile/织物/服装` 检索 0 匹配 | `docs/TRACEABILITY.md` 的 S4；`reference/README.md` |
@@ -97,7 +97,7 @@ docs/
 | Gust（风 0 起） | 0.7 s 时平均 z −0.23489 m；再过 1 s timer = 0 |
 | 预设计数 | 顶点/约束：841/4758、943/5340、841/4758 |
 
-浏览器侧 `npm run e2e` 27/27：1440×900 布局与控件可见、Drape `t=2.5`、Strain/Wire、Banner/Denim 网格、390×844 无横向溢出、暂停/继续、四个滑块、单选组、场景切换/重置、Gust、同 URL 同 hash、reduced-motion 默认暂停、真实鼠标 Grab/Cut/Pin、聚焦按钮 Space、canvas 键盘 Grab/Cut/Pin、材质/风/pin/cut 快照 reload 精确复现、t=0 键盘/鼠标 pin 与键盘 cut 快照、无运行时错误与远程请求。截图在 `docs/screenshots/`（`desktop.png` 1440×900、`strain.png`、`wire.png`、`banner.png`、`mobile.png` 780×1688＝390×844@2x）。
+浏览器侧 `npm run e2e` 28/28：1440×900 布局与控件可见、Drape `t=2.5`、Strain/Wire、Banner/Denim 网格、390×844 无横向溢出、暂停/继续、四个滑块、单选组、场景切换/重置、Gust、同 URL 同 hash、reduced-motion 默认暂停、真实鼠标 Grab/Cut/Pin、聚焦按钮 Space、canvas 键盘 Grab/Cut/Pin、材质/风/pin/cut 快照 reload 精确复现、t=0 键盘/鼠标 pin 与键盘 cut 快照、t=12 边界 pin/cut 快照、无运行时错误与远程请求。截图在 `docs/screenshots/`（`desktop.png` 1440×900、`strain.png`、`wire.png`、`banner.png`、`mobile.png` 780×1688＝390×844@2x）。
 
 ## 复跑（5 分钟）
 
@@ -121,13 +121,13 @@ npm run e2e       # 可选；需 Node 22+ 与 Chrome/Edge；重写截图与 evid
 - **为什么用 XPBD**：可以在同一套投影迭代里表达"不可伸长结构边 + 软剪切 + 软弯曲"；柔度有物理单位（m/N），便于用 `breakForce` 做可判定的撕裂；同时用 typed array 在 JS 里保持每帧毫秒级。参考实现在本机 Node 上 Drape 约 6–8 ms/帧（不含渲染），页面按固定 1/60 s 步进，渲染帧率不影响物理结果。
 - **为什么剪切必须软**：若剪切边也设为 0 顺应性，曲面在面内近似刚体，Grab 拉不动、褶皱不自然。把 `shearCompliance` 放进面料表（丝 0.8、丹宁 0.30 m/N），既保留结构不可伸长，又能让布面内剪切、被抓取、自然垂褶。
 - **为什么抓取用固定质点集 + 弹簧**：按指针当前半径每帧重选会"滑脱"；固定按下时的一片，再用阻尼弹簧（k=190 s⁻²、c=24 s⁻¹）驱动，指针拉远也保持抓同一片。`collectGrab/applyGrabList` 保留为可测试的底层 API。
-- **可复现的关键**：求解器不用 `Math.random`/`Date.now`；seed 只决定风的正弦相位；pin/碰撞/撕裂顺序确定；`advance(2)` 与两次 `advance(1)` 逐位一致；hash 对位置按 1e-6 m 量化后做 FNV-1a。`?t=` 仍是从零重放；控件/交互改变后，当前状态（位置、速度、active、pins、时间、gust、torn/cut）序列化到 `#state=`（完整 Float64），reload 后 hash 与读数逐项一致；**暂停在 t=0（含 reduced-motion 自动暂停）时的 pin/cut 也写入快照**；`t`/`state` 上限 12 s，更晚不复现。state 在 fragment 中，不发送给静态服务器；URL 可能较长。
+- **可复现的关键**：求解器不用 `Math.random`/`Date.now`；seed 只决定风的正弦相位；pin/碰撞/撕裂顺序确定；`advance(2)` 与两次 `advance(1)` 逐位一致；hash 对位置按 1e-6 m 量化后做 FNV-1a。`?t=` 仍是从零重放；控件/交互改变后，当前状态（位置、速度、active、pins、时间、gust、torn/cut）序列化到 `#state=`（完整 Float64），reload 后 hash 与读数逐项一致；**暂停在 t=0（含 reduced-motion 自动暂停）时的 pin/cut 也写入快照**；`t`/`state` 上限 12 s（Float64 720 tick 累计 12.000000000000176，快照条件留 1e-9 容差以覆盖文档端点 12 s），更晚不复现。state 在 fragment 中，不发送给静态服务器；URL 可能较长。
 - **视觉**：Canvas 2D 的画家算法 + 平滑顶点法线 + 双面棚拍光/Blinn 高光；用 0–20% 应变色带显示夹持/接触区；被剪断/撕裂的 quad 不再绘制。没有 WebGL、没有图片、没有外部字体，所以在无 GPU 的干净环境也能跑。
 - **专家难度的来源**：不是堆功能，而是同时满足相互拉扯的约束——不可伸长与可抓取（软剪切）、软弯曲（Flex 指数映射）、碰撞不穿透与稳定（固定步进/子步）、可撕裂与可复现（张力阈值/确定性）、视觉与数值指标一致（应变读数独立可验）、干净的 1440 与 390 布局。每题都需要用测试/截图/数值证明，而不是"看起来像布"。
 
 ## 验证状态（如实区分）
 
-- **已实测**：上面列出的 Node 测试（33）、verify 17 项、Chrome headless e2e 27 项、5 张截图；运行环境 Windows + Node 24 + 本机 Chrome。`reference/evidence/*.json` 是当前版本的机器输出。
+- **已实测**：上面列出的 Node 测试（33）、verify 17 项、Chrome headless e2e 28 项、5 张截图；运行环境 Windows + Node 24 + 本机 Chrome。`reference/evidence/*.json` 是当前版本的机器输出。
 - **自评**：V1–V7 视觉/可访问性项由交付方对照设计稿与截图检查；没有人类设计专家或第三方验收签署。
 - **未验证**：Firefox/Safari、真实移动设备、不同 GPU/刷新率下的性能、长期（>5 s）激进的撕裂/剪切组合、真实面料参数标定；`npm run e2e` 需要 Node 22+ 的全局 WebSocket 与 Chrome/Edge，缺失时写 `skipped=true` 的未执行报告并以退出码 2 结束（不会记作通过）。
 - 所有数值是交付方自测，不是第三方认证；评审可在干净环境复跑。

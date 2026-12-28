@@ -87,7 +87,7 @@ parameter set is shown below (the state snapshot is appended as a fragment):
 | `seed` | integer 0…2,147,483,647 | Wind phase seed. Same seed + same steps = identical state. |
 | `t` | 0…12 seconds | Fast-forwards `t` seconds from rest before the first painted frame. Ignored when a valid `state` snapshot is present. |
 | `paused` | `1` | Leaves the app paused after fast-forward. `prefers-reduced-motion: reduce` also starts paused when `paused` is absent. |
-| `state` | fragment `#state=<base64url>` | Exact snapshot written after control/interaction changes: simulation time, gust timer, torn/cut counters, all positions and velocities (Float64), active constraints and pins. Reloading restores the same hash and readouts. It is written at t=0 as well (needed for `?paused=1` or reduced-motion auto-pause pin/cut), and is omitted above 12 s. The snapshot is in the fragment so it is not sent to the HTTP server; it can be tens of KB long. |
+| `state` | fragment `#state=<base64url>` | Exact snapshot written after control/interaction changes: simulation time, gust timer, torn/cut counters, all positions and velocities (Float64), active constraints and pins. Reloading restores the same hash and readouts. It is written at t=0 as well (needed for `?paused=1` or reduced-motion auto-pause pin/cut), and up to the 12 s endpoint (the condition allows 1e-9 for 720 ticks accumulating 12.000000000000176); it is omitted above that. The snapshot is in the fragment so it is not sent to the HTTP server; it can be tens of KB long. |
 
 After any control change the app writes the current state back with
 `history.replaceState` (debounced 180 ms). A `?t=...`-only URL is deterministic
@@ -208,15 +208,16 @@ independent of the test runner and the browser.
 ### Browser checks (`npm run e2e`)
 
 `scripts/e2e.mjs` starts the static server, launches headless Chrome/Edge via the
-DevTools Protocol and checks 27 items (layout at 1440×900, strain/wire views,
+DevTools Protocol and checks 28 items (layout at 1440×900, strain/wire views,
 Banner/Denim grid, mobile 390×844 overflow + reachability, pause/play, sliders,
 radio groups, scene + reset, gust, identical URL hash, reduced-motion pause, real
 pointer drags for Grab/Cut/Pin, Space on focused Reset/Gust, keyboard canvas
 pin/cut/grab with arrows and Enter, exact reloads of material/wind/pin/cut state
-snapshots, t=0 paused keyboard/mouse pin and keyboard cut snapshots, and zero
-runtime errors / remote requests).
+snapshots, t=0 paused keyboard/mouse pin and keyboard cut snapshots, the t=12
+endpoint after 720 Float64-accumulated ticks, and zero runtime errors / remote
+requests).
 
-Latest result: **27/27 PASS** (headless Chrome on Windows, Node 24). Outputs:
+Latest result: **28/28 PASS** (headless Chrome on Windows, Node 24). Outputs:
 `docs/screenshots/desktop.png`, `strain.png`, `wire.png`, `banner.png`,
 `mobile.png` and `evidence/e2e-results.json`. Set `CHROME=/path/to/chrome` if the
 browser is not in a standard location; when no browser (or no global WebSocket)

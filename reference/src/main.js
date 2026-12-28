@@ -193,10 +193,12 @@ function syncUrlNow() {
   p.set('seed', String(cfg.seed));
   if (state.paused) p.set('paused', '1');
   let hash = '';
-  if (solver.time <= LIMITS.t[1]) {
+  if (solver.time <= LIMITS.t[1] + 1e-9) {
     // Snapshot even at t=0: pin/cut/reduced-motion-paused interactions must
-    // survive a reload. The exact state lives in the fragment so it is never
-    // sent to the static server (default HTTP header limits stay small).
+    // survive a reload. The 1e-9 tolerance keeps the documented 12 s endpoint
+    // (720 ticks accumulate 12.000000000000176 in Float64) reproducible.
+    // The exact state lives in the fragment so it is never sent to the static
+    // server (default HTTP header limits stay small).
     if (solver.time > 0.005) p.set('t', String(Math.round(solver.time * 100) / 100));
     hash = `#state=${encodeState(solver)}`;
   }

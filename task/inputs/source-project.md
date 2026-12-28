@@ -21,7 +21,7 @@
 | PBD/XPBD 点-点距离约束、弯曲约束、子步进 | 结构边/双对角剪切边/两格弯曲边的 XPBD 距离约束；固定 1/60 s、6 子步 × 4 次迭代；剪切/弯曲顺应性来自面料表，结构边不可伸长 |
 | 原项目 OpenGL/imgui 实时演示与参数面板 | 纯 Canvas 2D 网页舞台 + 392 px 控制面板（移动端堆叠）；Shaded/Strain/Wire；Pause/Gust/Reset；Grab/Cut/Pin |
 | 原项目的物理稳定性/交互性目标 | 种子化风场与 Gust、球体/地面解析碰撞、张力撕裂、局部剪断、固定质点集弹簧抓取、应变读数、URL 定格与状态 hash |
-| 原项目的工程/验证习惯 | Node 20+ 零依赖参考实现（纯 ES 模块，Node/浏览器共用）；33 个 Node 测试、17 条 verify、27 条 Chrome e2e；34 条 rubric 与证据链 |
+| 原项目的工程/验证习惯 | Node 20+ 零依赖参考实现（纯 ES 模块，Node/浏览器共用）；33 个 Node 测试、17 条 verify、28 条 Chrome e2e；34 条 rubric 与证据链 |
 | MIT 许可与署名 | 包内附 `LICENSE-PBD.txt` 与来源 URL/commit；本单原创的代码/文档/视觉/数据按 MIT（代码）与 CC BY 4.0（文档/数据/设计）提供 |
 
 ## 未复制、未声称

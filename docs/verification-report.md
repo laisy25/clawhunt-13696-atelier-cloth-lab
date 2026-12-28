@@ -11,7 +11,7 @@
 cd reference
 npm test          # Node test runner, 33 tests
 npm run verify    # 17 checks -> evidence/verify-results.json
-npm run e2e       # 27 checks -> evidence/e2e-results.json + ../docs/screenshots
+npm run e2e       # 28 checks -> evidence/e2e-results.json + ../docs/screenshots
 npm start         # http://127.0.0.1:4173/
 ```
 
@@ -19,7 +19,7 @@ npm start         # http://127.0.0.1:4173/
 |---|---|---|
 | `npm test` | **33 / 33 pass**（约 19 s） | 5 个 config/输入同步；17 个 solver；3 个 snapshot 编解码；8 个静态/可访问性/题包树 |
 | `npm run verify` | **17 / 17 pass** | Q1–Q14 + EX1（Q11 三场景各一条） |
-| `npm run e2e` | **27 / 27 pass** | 布局、URL、视图、场景、移动端、控件、Grab/Cut/Pin、键盘按钮/画布、精确状态快照（含 t=0）、无错误/无远程请求 |
+| `npm run e2e` | **28 / 28 pass** | 布局、URL、视图、场景、移动端、控件、Grab/Cut/Pin、键盘按钮/画布、精确状态快照（含 t=0 与 t=12 边界）、无错误/无远程请求 |
 | `npm start` | HTTP 200，`index.html` | 零依赖静态服务，仅监听 127.0.0.1 |
 
 `npm run verify` 的完整 JSON 在 `reference/evidence/verify-results.json`；e2e 在 `reference/evidence/e2e-results.json`（另见 `docs/e2e-results.json`）。任何 verify 失败会使进程以非 0 退出。
@@ -77,6 +77,7 @@ npm start         # http://127.0.0.1:4173/
 | E25 | t=0、`?paused=1&mode=pin`：键盘 Enter 加夹点，URL 含 `#state=`，重载 pins/hash/time 保持 | 通过 |
 | E26 | t=0、`?paused=1&mode=pin`：真实鼠标点自由质点，URL 含 `#state=`，重载 pins/hash/time 保持 | 通过 |
 | E27 | t=0、`?paused=1&mode=cut`：键盘 Enter 剪断，URL 含 `#state=`，重载 cut/active/hash/time 保持 | 通过 |
+| E28 | t=12 边界（720 tick 累计 12.000000000000176）：Pin+Cut 后 URL 含 `#state=`，重载 pins/cut/active/hash/time 保持 | 通过 |
 
 ## 4. 截图与 DOM 证据
 
@@ -98,10 +99,10 @@ npm start         # http://127.0.0.1:4173/
 3. **剪切顺应性为 0 使布面内过刚**：Grab 拖动几乎无响应；将 `shearCompliance`（丝 0.8、丹宁 0.30 m/N）纳入面料表后，抓取位移可达 ~0.1–0.2 m，且默认褶皱更自然。
 4. **URL 校验把缺省数值填成全局默认**：Banner/Stress 曾错误显示 Drape 的 wind/damping/flex；改为缺省不填、由场景预设决定，并加 config 单测。
 5. **Grab 每帧按指针半径重选会滑脱**：改为按下时固定质点集 + 阻尼弹簧（`setGrab`），e2e 用真实鼠标验证。
-6. **修改控件后 URL 只保留参数与 `t`，不能还原当前状态**：新增 `src/snapshot.js`，把完整状态（Float64 位置/速度、active、pins、time、gust timer、torn/cut）编码为 `#state=<base64url>` 并写入 fragment（不发送给服务器）；reload 时优先还原，`?t=` 仍保留从零重放语义。Node snapshot 测试与 e2e E22–E24 覆盖材质/风/pin/cut 后 reload 的 hash 与读数逐项一致。**t=0 边界**：原写入条件要求 `time > 0.005`，导致 `?paused=1` 或 reduced-motion 自动暂停在 t=0 的 pin/cut 不写 `#state`；现改为 `time <= 12` 即写快照（`t` 仍只在 >0.005 时写 query）。E25–E27 分别覆盖 t=0 键盘 Pin、鼠标 Pin、键盘 Cut 后捕获/重载。
+6. **修改控件后 URL 只保留参数与 `t`，不能还原当前状态**：新增 `src/snapshot.js`，把完整状态（Float64 位置/速度、active、pins、time、gust timer、torn/cut）编码为 `#state=<base64url>` 并写入 fragment（不发送给服务器）；reload 时优先还原，`?t=` 仍保留从零重放语义。Node snapshot 测试与 e2e E22–E24 覆盖材质/风/pin/cut 后 reload 的 hash 与读数逐项一致。**t=0 边界**：原写入条件要求 `time > 0.005`，导致 `?paused=1` 或 reduced-motion 自动暂停在 t=0 的 pin/cut 不写 `#state`；现改为 `time <= 12 + 1e-9` 即写快照（`t` 仍只在 >0.005 时写 query）。E25–E27 分别覆盖 t=0 键盘 Pin、鼠标 Pin、键盘 Cut 后捕获/重载。**t=12 边界**：720 个 1/60 s tick 累加得到 12.000000000000176，严格 `<=12` 会漏写；1e-9 容差覆盖文档端点，E28 覆盖 t=12 Pin+Cut 重载。
 7. **键盘 Space 被全局快捷键抢占，canvas 无法用键盘操作 Pointer 模式**：全局 keydown 跳过按钮/链接/可编辑元素；canvas 增加 `tabindex="0"`、键盘指针与帮助，方向键移动、Enter 执行 Grab/Cut/Pin、Esc 释放，聚焦按钮的 Space/Enter 走原生激活。e2e E18–E21 与静态测试覆盖。
 
-修复后再次全量跑 `npm test`、`verify`、`e2e`，均为 33/33、17/17、27/27。
+修复后再次全量跑 `npm test`、`verify`、`e2e`，均为 33/33、17/17、28/28。
 
 ## 6. 未验证 / 限制
 
