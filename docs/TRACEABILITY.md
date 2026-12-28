@@ -18,7 +18,7 @@
 
 | ID | C | 自评 | 证据 / 复跑方式 |
 |---|---|---|---|
-| V1 |  | 是 | `docs/screenshots/desktop.png`（1440×900）；e2e E1 断言 `scrollWidth<=1440`、舞台 1048 px、面板 392 px、14 个控件/读数在视口内；设计稿 `task/inputs/design-mock.svg`。 |
+| V1 |  | 是 | `docs/screenshots/desktop.png`（1440×900）；e2e E1 断言 `scrollWidth<=1440`、舞台 1048 px、面板 392 px、16 个控件/读数（含 Seam 按钮与 Seam gap）在视口内；设计稿 `task/inputs/design-mock.svg`。 |
 | V2 |  | 是 | `desktop.png`（Silk、3 个夹点、球体、地面网格、接触阴影）；`banner.png`（Denim 靛蓝）；材质/视图切换由 e2e E9 覆盖。 |
 | V3 |  | 是 | `strain.png`；e2e E3 断言 `view=strain`、图例可见、峰值应变 8.1% > 5%；渲染器 0–20% 色带，`legend` 刻度 0/10/20%。 |
 | V4 |  | 是 | `wire.png`；e2e E15 真实拖动后 `solver.cut` 由 0 增至 42；渲染器跳过被移除结构边所在的 quad。 |

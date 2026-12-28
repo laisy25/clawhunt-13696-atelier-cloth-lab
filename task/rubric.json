@@ -18,7 +18,7 @@
     {
       "id": "V1", "group": "visual", "critical": false,
       "title": "Desktop layout and brand",
-      "criterion": "At 1440x900 the stage and 392 px panel sit side by side; title, scene note, HUD, all controls and six readouts are visible without overlap, clipping or horizontal overflow; palette follows design-mock.svg.",
+      "criterion": "At 1440x900 the stage and 392 px panel sit side by side; title, scene note, HUD, all controls and seven readouts (including Seam gap) are visible without overlap, clipping or horizontal overflow; palette follows design-mock.svg.",
       "check": "Capture docs/screenshots/desktop.png with Chrome at 1440x900; assert documentElement.scrollWidth <= 1440 and every panel control has a non-zero bounding box inside the viewport; compare colours #070a0f, #e4ba78 and serif/sans pairing with inputs/design-mock.svg."
     },
     {

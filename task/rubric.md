@@ -12,7 +12,7 @@
 
 | ID | 关键 | 验收条件（是 / 否） | 怎么查 |
 |---|---|---|---|
-| V1 | 否 | 1440×900 下左侧舞台与 392 px 面板并排；标题、场景说明、HUD、全部控件与 6 个读数无遮挡、无裁切、无横向溢出；配色与 `design-mock.svg` 一致（#070a0f / #e4ba78，衬线标题 + 无衬线正文）。 | 截 `docs/screenshots/desktop.png`；`documentElement.scrollWidth <= 1440`；逐个控件 bounding box 在视口内。 |
+| V1 | 否 | 1440×900 下左侧舞台与 392 px 面板并排；标题、场景说明、HUD、全部控件与 7 个读数（含 Seam gap）无遮挡、无裁切、无横向溢出；配色与 `design-mock.svg` 一致（#070a0f / #e4ba78，衬线标题 + 无衬线正文）。 | 截 `docs/screenshots/desktop.png`；`documentElement.scrollWidth <= 1440`；逐个控件 bounding box 在视口内。 |
 | V2 | 否 | Shaded 视图有平滑棚拍光照与褶皱；球体、地面网格、接触阴影可见；Silk 与 Denim 颜色/光泽明显不同；三个夹持点有标记。 | 看 `desktop.png`（silk）与 `?scene=banner&paused=1&t=2` 的 denim 截图；确认球体、地面网格、三个金色夹点；切换材质后颜色与高光改变。 |
 | V3 | 否 | Strain 视图按 0–20% 局部边长应变着色并显示对应图例；夹持点/接触区出现高应变暖色；被剪断或撕裂的 quad 不涂层。 | 打开 `?scene=drape&view=strain&t=2.5&paused=1`；图例刻度为 0/10/20%；静止区域为青绿、夹持与接触处变暖；切口处不绘制。 |
 | V4 | 否 | Wire 视图只画仍生效的结构边；被剪断/撕裂的 quad 不填充；Cut 后出现可见缺口且模拟仍稳定。 | 打开 `?view=wire&t=2.5&paused=1`，切到 Cut 横穿布料；`solver.cut > 0`；缺口处 quad 消失（`docs/screenshots/wire.png`）。 |

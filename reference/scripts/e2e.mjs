@@ -242,8 +242,8 @@ try {
     const solver = lab.solver;
     const stage = document.querySelector('.stage').getBoundingClientRect();
     const panel = document.querySelector('.panel').getBoundingClientRect();
-    const controlIds = ['scene-select','wind','gravity','damping','bend','pause','gust','reset'];
-    const readoutIds = ['stat-edges','stat-pins','stat-tears','stat-ke','stat-strain','stat-maxstrain'];
+    const controlIds = ['scene-select','wind','gravity','damping','bend','pause','gust','seam','reset'];
+    const readoutIds = ['stat-edges','stat-pins','stat-tears','stat-ke','stat-strain','stat-maxstrain','stat-seam'];
     const boxes = {};
     for (const id of [...controlIds, ...readoutIds]) {
       const el = document.getElementById(id);
