@@ -63,7 +63,7 @@ square clipped at three points, pushed by a 6 m/s wind onto a 0.55 m sphere.
 | Pause / Play | Freezes the fixed-step simulation; focus, camera and chips stay interactive. |
 | Gust | Adds a 1.4 s smooth +6 m/s pulse. If paused, it resumes playback. |
 | Reset | Rebuilds the current scene with the current slider values and returns to t=0. |
-| Seam | Toggles the side seam: pairs left/right boundary particles row-by-row into a tube. Off is a no-op; on closes the gap, with `Seam gap` shown in the panel. `S` toggles it. |
+| Seam | Toggles the side seam: pairs left/right boundary particles row-by-row into a tube. Off is a no-op; on closes the movable pairs, with `Seam gap` shown in the panel. The two top-row corners are pinned, so that one pair stays at 1.5 m and `Seam gap` (mean over all 29 pairs) includes it; default Drape seam does not tear with the 0.8 m/N compliance. `S` toggles it. |
 
 Keyboard: `Space` pause, `R` reset, `G` gust, `S` seam, `1`/`2`/`3` view, `M` toggle fabric.
 Range inputs keep their native arrow-key behaviour. Tab to the canvas (it has
@@ -123,11 +123,13 @@ Node and in the browser. `src/config.js` builds validated configs.
   library (0.8 m/N silk, 0.30 m/N denim); bending compliance is the fabric value ×
   the Flex multiplier.
 - **Seam**: a separate list pairs `(0, r)` with `(cols, r)` for every row with
-  rest 0.02 m and compliance 0.12 m/N (`task/inputs/seam-params.json`). It is
+  rest 0.02 m and compliance 0.8 m/N (`task/inputs/seam-params.json`). It is
   not part of the regular constraint list, so turning the seam off leaves the
   base constraint count and hash unchanged; it is solved inside the same XPBD
-  iterations when `seam=1`. Metrics: `seamActive`, `seamPairs`, `seamGapMean`,
-  `seamGapMax`; canonical formulas are in [`docs/METRICS.md`](docs/METRICS.md).
+  iterations when `seam=1`. The top-row corner pair is pinned at both ends and
+  cannot close; `seamGapMax` can stay 1.5 m while the 28 movable pairs close.
+  Metrics: `seamActive`, `seamPairs`, `seamGapMean`, `seamGapMax`; canonical
+  formulas are in [`docs/METRICS.md`](docs/METRICS.md).
 - **Step**: fixed `dt = 1/60 s`; 6 substeps per tick; 4 Gauss-Seidel XPBD iterations
   per substep. Semi-implicit prediction: `v ← (v + a·h)·exp(-damping·h)`, then
   `p ← p + v·h`; constraints project positions; `v ← (p - p_prev)/h` at the end.

@@ -17,7 +17,7 @@
 | V3 | 否 | Strain 视图按 0–20% 局部边长应变着色并显示对应图例；夹持点/接触区出现高应变暖色；被剪断或撕裂的 quad 不涂层。 | 打开 `?scene=drape&view=strain&t=2.5&paused=1`；图例刻度为 0/10/20%；静止区域为青绿、夹持与接触处变暖；切口处不绘制。 |
 | V4 | 否 | Wire 视图只画仍生效的结构边；被剪断/撕裂的 quad 不填充；Cut 后出现可见缺口且模拟仍稳定。 | 打开 `?view=wire&t=2.5&paused=1`，切到 Cut 横穿布料；`solver.cut > 0`；缺口处 quad 消失（`docs/screenshots/wire.png`）。 |
 | V5 | 否 | 390×844 下舞台高度 ≥ 330 px，面板在下方堆叠，全部控件可达，文字不裁切，`documentElement.scrollWidth <= 390`。 | Chrome 设备度量 390×844、DPR 2；检查 `scrollWidth` 与控件 bounding box；截 `docs/screenshots/mobile.png`。 |
-| V6 | 否 | 控件有 label 与单位；canvas 有 `role="img"`、`aria-label`、`tabindex="0"`，方向键移动键盘指针，Enter 执行当前 Pointer 动作（Grab/Cut/Pin），Esc 释放抓取；`:focus-visible` 可见；聚焦按钮的 Space/Enter 激活按钮，不被全局快捷键抢占；状态区 `aria-live="polite"`；`prefers-reduced-motion: reduce` 默认暂停。 | 检查 `index.html` 的 label/for、output/for、`role="radiogroup"`、`aria-live`、`aria-label`、tabindex 与键盘帮助；Tab 到 canvas 用方向键+Enter 测三种 Pointer；聚焦 Reset/Gust 按 Space，断言 Reset 时间归零、Gust timer > 0；模拟 reduced-motion 后重载断言暂停。 |
+| V6 | 否 | 控件有 label 与单位；canvas 有 `role="img"`、`aria-label`、`tabindex="0"`，方向键移动键盘指针，Enter 执行当前 Pointer 动作（Grab/Cut/Pin），Esc 释放抓取，`S` 切换 Seam；`:focus-visible` 可见；聚焦按钮的 Space/Enter 激活按钮，不被全局快捷键抢占；状态区 `aria-live="polite"`；`prefers-reduced-motion: reduce` 默认暂停。 | 检查 `index.html` 的 label/for、output/for、`role="radiogroup"`、`aria-live`、`aria-label`、tabindex 与键盘帮助；Tab 到 canvas 用方向键+Enter 测三种 Pointer；聚焦 Reset/Gust/Seam 按 Space，断言 Reset 时间归零、Gust timer > 0、Seam 切换；按 S；模拟 reduced-motion 后重载断言暂停。 |
 | V7 | 否 | 页面无 console error / 失败网络请求，2 秒内完成首帧，无远程资源；启动后 HUD 显示 8 位 hash 与数值。 | CDP 监听 `Runtime.exceptionThrown`、`Log.entryAdded` 与网络请求；断言 0 error、无远程请求、`#hud-hash` 为 8 位十六进制。 |
 
 ## 功能
@@ -30,8 +30,8 @@
 | F4 | 否 | Wind / Gravity / Damping / Flex 滑块即时改写求解器，显示带单位的值（m/s、m/s²、/s、%），并夹紧到范围；Flex 只改弯曲顺应性。 | 拖动每个滑块，核对 `solver.config` 与输出文本；Flex=0/100 时弯曲约束 alpha 分别为 `FABRICS[material].bendCompliance × 0.25/4`。 |
 | F5 | 否 | Gust 产生 1.4 s、+6 m/s 的平滑脉冲并衰减到 0；暂停时按 Gust 会恢复播放；不产生 NaN；Drape/Banner 可见响应。 | 风为 0 时 `triggerGust()`；0.7 s 后平均 z < -0.05 m 且 timer > 0；再过 1.0 s timer 恰为 0，状态有限。 |
 | F6 | 是 | Grab 拖动时持续抓住按下时选中的质点集，已固定夹点不动；Cut 移除局部约束与对应 quad；Pin 切换夹持；光标与提示随模式变化。 | 用 CDP 鼠标从自由质点拖动：其 z 位移且三个夹点仍在 y=0.9；切 Cut 拖动后 `solver.cut > 0`；切 Pin 点击自由质点，pin 数变化。 |
-| F7 | 是 | scene/material/wind/gravity/damping/bend/view/mode/seed/t/paused 经 URL 往返；`?t=<秒>` 先快进再按需暂停；同一 URL 两次加载 hash 相同；改控件或 pin/cut（含暂停在 t=0 与 t=12 端点）后生成的 URL（含序列化状态快照，可在 fragment 中）reload 后 hash 与读数一致；12 s 内快照精确。 | 加载 `?scene=banner&material=silk&wind=8&gravity=9&damping=0.4&bend=70&view=wire&mode=cut&seed=7&t=2&paused=1` 两次比较；暂停时改材质/风，捕获 URL 重载比较 hash 与读数；执行 pin/cut 后捕获重载比较 pins/cut/active/hash；在 paused t=0 用键盘/鼠标 pin 与键盘 cut 后重载比较；在 t=12（720 tick 累计 12.000000000000176）pin+cut 后重载比较；确认 `?t=` 重放仍可用且控件变化后 URL 更新。 |
-| F8 | 否 | Silk/Denim 实时切换会更新质量、风阻、断裂阈值、弯曲顺应性与配色，且不会瞬移粒子；读数显示 active edges、pins、torn/cut、动能、平均/峰值应变，运行中更新、暂停时冻结。 | `setMaterial('denim')` 后核对 `invMass` 与 `aero` 变化、位置不变；在 1×10 条带上触发撕裂；比较 `#stat-*` 与 `solver.getStats()`。 |
+| F7 | 是 | scene/material/wind/gravity/damping/bend/view/mode/seed/t/paused/seam 经 URL 往返；`?t=<秒>` 先快进再按需暂停；同一 URL 两次加载 hash 相同；改控件或 pin/cut（含暂停在 t=0 与 t=12 端点）后生成的 URL（含序列化状态快照，可在 fragment 中）reload 后 hash 与读数一致；12 s 内快照精确。 | 加载 `?scene=banner&material=silk&wind=8&gravity=9&damping=0.4&bend=70&view=wire&mode=cut&seed=7&t=2&paused=1` 两次比较；暂停时改材质/风，捕获 URL 重载比较 hash 与读数；执行 pin/cut 后捕获重载比较 pins/cut/active/hash；切换 Seam 后捕获重载比较 seamActive/seamGap/hash；在 paused t=0 用键盘/鼠标 pin 与键盘 cut 后重载比较；在 t=12（720 tick 累计 12.000000000000176）pin+cut 后重载比较；确认 `?t=` 重放仍可用且控件变化后 URL 更新。 |
+| F8 | 否 | Silk/Denim 实时切换会更新质量、风阻、断裂阈值、弯曲顺应性与配色，且不会瞬移粒子；读数显示 active edges、pins、torn/cut、动能、平均/峰值应变与 `Seam gap`，运行中更新、暂停时冻结。 | `setMaterial('denim')` 后核对 `invMass` 与 `aero` 变化、位置不变；在 1×10 条带上触发撕裂；切换 Seam 并核对 `#stat-seam`/Seam gap；比较 `#stat-*` 与 `solver.getStats()`。 |
 
 ## 定量物理与数据
 

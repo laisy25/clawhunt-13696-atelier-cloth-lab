@@ -48,8 +48,8 @@
     {
       "id": "V6", "group": "visual", "critical": false,
       "title": "Keyboard and assistive support",
-      "criterion": "Controls have labels and units, the canvas has role=img, an aria-label and tabindex=0 with keyboard equivalents (arrow cursor, Enter activates Grab/Cut/Pin, Escape releases a grab), focus-visible outlines work, Space/Enter activate focused buttons rather than being captured by global shortcuts, the status region is polite, and reduced-motion preference starts the simulation paused.",
-      "check": "Inspect index.html for label/for, output/for, role=radiogroup, aria-live, aria-label, tabindex and keyboard help; tab to the canvas and use arrows plus Enter in each Pointer mode; focus Reset and Gust and press Space, asserting Reset time -> 0 and Gust timer > 0; emulate prefers-reduced-motion: reduce and reload; assert state.paused === true."
+      "criterion": "Controls have labels and units, the canvas has role=img, an aria-label and tabindex=0 with keyboard equivalents (arrow cursor, Enter activates Grab/Cut/Pin, Escape releases a grab), S toggles the seam, Space/Enter activate focused buttons rather than being captured by global shortcuts, the status region is polite, and reduced-motion preference starts the simulation paused.",
+      "check": "Inspect index.html for label/for, output/for, role=radiogroup, aria-live, aria-label, tabindex and keyboard help; tab to the canvas and use arrows plus Enter in each Pointer mode; focus Reset, Gust and Seam and press Space, asserting Reset time -> 0, Gust timer > 0 and Seam toggles; press S; emulate prefers-reduced-motion: reduce and reload; assert state.paused === true."
     },
     {
       "id": "V7", "group": "visual", "critical": false,
@@ -96,14 +96,14 @@
     {
       "id": "F7", "group": "functional", "critical": true,
       "title": "URL reproducibility",
-      "criterion": "scene, material, wind, gravity, damping, bend, view, mode, seed, t and paused round-trip through the URL; ?t=<seconds> fast-forwards then pauses if requested; loading the same URL twice gives the same state hash; after changing a control or pin/cut (including at paused t=0 and at the t=12 endpoint), the generated URL (with a serialized state snapshot, possibly in the fragment) reloads to the same hash and readouts; snapshots are exact up to 12 s.",
-      "check": "Load ?scene=banner&material=silk&wind=8&gravity=9&damping=0.4&bend=70&view=wire&mode=cut&seed=7&t=2&paused=1 twice and compare hash/state; while paused change material and wind, capture and reload the URL, compare hash and readouts; pin and cut, capture and reload, compare pins/cut/active/hash; at paused t=0 use keyboard and mouse pin and keyboard cut, reload, compare pins/cut/active/hash; at t=12 (720 ticks, 12.000000000000176) pin+cut, reload, compare; confirm ?t=... replay still works and history.replaceState updates the URL."
+      "criterion": "scene, material, wind, gravity, damping, bend, view, mode, seed, t, paused and seam round-trip through the URL; ?t=<seconds> fast-forwards then pauses if requested; loading the same URL twice gives the same state hash; after changing a control, pin/cut or seam (including at paused t=0 and at the t=12 endpoint), the generated URL (with a serialized state snapshot, possibly in the fragment) reloads to the same hash and readouts; snapshots are exact up to 12 s.",
+      "check": "Load ?scene=banner&material=silk&wind=8&gravity=9&damping=0.4&bend=70&view=wire&mode=cut&seed=7&t=2&paused=1 twice and compare hash/state; while paused change material and wind, capture and reload the URL, compare hash and readouts; pin and cut, capture and reload, compare pins/cut/active/hash; toggle Seam, capture and reload, compare seamActive/seamGap/hash; at paused t=0 use keyboard and mouse pin and keyboard cut, reload, compare pins/cut/active/hash; at t=12 (720 ticks, 12.000000000000176) pin+cut, reload, compare; confirm ?t=... replay still works and history.replaceState updates the URL."
     },
     {
       "id": "F8", "group": "functional", "critical": false,
       "title": "Material, tearing and readouts",
-      "criterion": "Silk/Denim switch live updates mass, drag, tear threshold, bend compliance and palette without teleporting particles; readouts show active edges, pins, torn/cut, kinetic energy, mean and peak strain; all update while running and freeze while paused.",
-      "check": "Call setMaterial('denim') and assert invMass and aero change with positions unchanged (within one step); trigger tearing on the 1x10 strip; compare #stat-* text with solver.getStats() while running and paused."
+      "criterion": "Silk/Denim switch live updates mass, drag, tear threshold, bend compliance and palette without teleporting particles; readouts show active edges, pins, torn/cut, kinetic energy, mean and peak strain and Seam gap; all update while running and freeze while paused.",
+      "check": "Call setMaterial('denim') and assert invMass and aero change with positions unchanged (within one step); trigger tearing on the 1x10 strip; toggle Seam and verify #stat-seam/Seam gap; compare #stat-* text with solver.getStats() while running and paused."
     },
     {
       "id": "Q1", "group": "quantitative", "critical": true,

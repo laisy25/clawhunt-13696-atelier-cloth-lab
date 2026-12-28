@@ -64,7 +64,7 @@ docs/
 | 买方标准 | 交付与结果 | 复核入口 |
 |---|---|---|
 | 1. 四部分齐全、同一目录/仓库 | `task/`（需求、inputs、rubric）+ `reference/`（完整可运行实现、测试、验证）+ 文档与证据；README 为总索引 | 本文件目录树；`docs/TRACEABILITY.md` |
-| 2. 干净环境可启动、与需求逐条对应、达可交付水准 | 零依赖；`npm test` **37/37**；`npm run verify` **17/17**；`npm run e2e` **30/30**（Chrome headless）；`npm run degenerate` 6/6 模块站；默认 Drape 在 1440×900 与 390×844 渲染；`?t=2.5&paused=1` 重放、控件/交互后（含 t=0、t=12 边界与 seam）`#state=` 快照 reload 得到相同 hash/读数 | 下文「复跑」；`reference/README.md`；`docs/verification-report.md`；`docs/FINAL-ACCEPTANCE.md` |
+| 2. 干净环境可启动、与需求逐条对应、达可交付水准 | 零依赖；`npm test` **38/38**；`npm run verify` **17/17**；`npm run e2e` **30/30**（Chrome headless）；`npm run degenerate` 6/6 模块站；默认 Drape 在 1440×900 与 390×844 渲染；`?t=2.5&paused=1` 重放、控件/交互后（含 t=0、t=12 边界与 seam）`#state=` 快照 reload 得到相同 hash/读数 | 下文「复跑」；`reference/README.md`；`docs/verification-report.md`；`docs/FINAL-ACCEPTANCE.md` |
 | 3. rubric 对视觉/功能/定量各有是/否条件 | 34 条（V7 + F8 + Q14 + S5），其中 19 条关键项；每条含可观察条件与检查方法；通过规则：关键项全「是」且 ≥31/34 | `task/rubric.md`、`task/rubric.json`；逐项证据 `docs/TRACEABILITY.md` |
 | 4. 素材来源与授权覆盖训练、允许改写 | 来源路径：真实公开项目 PositionBasedDynamics（Jan Bender；MIT；commit 可查）的 Web 教学化改编；Web 改编/三场景/面料表/侧缝参数/设计/参考实现/测试/文档为本单 AI 代理编写并披露；原创代码 MIT、文档/数据/设计 CC BY 4.0、源项目 MIT 许可随包；依许可条款可用于训练/评测/改写（原文未逐字列明 AI 训练，未单独书面授权/豁免）；无真实数据/凭证/PII | `SOURCES_AND_LICENSES.md`、`task/inputs/source-project.md`、`LICENSE-PBD.txt`、`LICENSE-CODE.txt`、`LICENSE-DOCS.md`、`LICENSE-CC-BY-4.0.txt` |
 | 5. 属于指定场景/题型、不与其他单重复 | 布料模拟（XPBD）· 物理与工程仿真 · 专家；PBD 来源项目的 Web 改编 + 本单原创场景/数据/代码；本地可检索的 670 条历史题目索引按 `布料/cloth/XPBD/fabric/textile/织物/服装` 检索 0 匹配 | `docs/TRACEABILITY.md` 的 S4；`reference/README.md` |
@@ -80,7 +80,7 @@ docs/
 
 一个零依赖网页：左舞台 + 右侧 392 px 控制面板（移动端上下堆叠）。
 
-- **物理**：28×28 或 40×22 网格；结构/剪切/弯曲距离约束；固定 1/60 s × 6 子步 × 4 次 XPBD 迭代；半隐式欧拉；球体与地面解析碰撞 + 摩擦；张力超过 `breakForce` 的结构边撕裂；局部剪断；抓取用固定质点集 + 阻尼弹簧；Gust 为 1.4 s、+6 m/s 的平滑脉冲；种子化风场，风为 0 时关闭气动耦合；侧缝模块在左右边界逐行配对（rest 0.02 m、compliance 0.12 m/N），关闭时不改变基础约束。
+- **物理**：28×28 或 40×22 网格；结构/剪切/弯曲距离约束；固定 1/60 s × 6 子步 × 4 次 XPBD 迭代；半隐式欧拉；球体与地面解析碰撞 + 摩擦；张力超过 `breakForce` 的结构边撕裂；局部剪断；抓取用固定质点集 + 阻尼弹簧；Gust 为 1.4 s、+6 m/s 的平滑脉冲；种子化风场，风为 0 时关闭气动耦合；侧缝模块在左右边界逐行配对（rest 0.02 m、compliance 0.8 m/N），关闭时不改变基础约束；顶行两端被夹持时该对保持 1.5 m，默认 Drape seam 不撕裂。
 - **三个预设**：Drape（Silk，3 夹点，球体）、Wind Banner（Denim，11 夹点，无球体）、Corner Stress（Silk，四角固定，默认 Strain 视图）。
 - **缝合（侧缝）**：`Seam` 按钮 / `S` / `?seam=1` 把左右边界逐行配对；默认关闭时与基础布料完全一致；开启后缝隙收紧，面板显示 `Seam gap`；基础 constraints 计数不变。
 - **界面**：Wind / Gravity / Damping / Flex 滑块；Fabric、View（Shaded/Strain/Wire）、Pointer（Grab/Cut/Pin）；Pause/Gust/Seam/Reset；实时读数（active edges、pins、torn/cut、动能、平均/峰值应变、Seam gap）；HUD 显示 FPS、时间、顶点数、8 位状态 hash。
@@ -115,7 +115,7 @@ docs/
 
 ```bash
 cd reference
-npm test          # 37/37；Node 20+；约 19 s
+npm test          # 38/38；Node 20+；约 19 s
 npm run verify    # 17/17；写 evidence/verify-results.json
 npm run degenerate  # 6/6；五模块退化验证 D1–D6
 npm start         # http://127.0.0.1:4173/ ；可用 PORT=xxxx 改端口
@@ -143,7 +143,7 @@ npm run demo -- --all    # 非交互跑全部站点
 
 ## 验证状态（如实区分）
 
-- **已实测**：上面列出的 Node 测试（37）、verify 17 项、Chrome headless e2e 30 项、degenerate 6/6、5 张截图；运行环境 Windows + Node 24 + 本机 Chrome。`reference/evidence/*.json` 是当前版本的机器输出。
+- **已实测**：上面列出的 Node 测试（38）、verify 17 项、Chrome headless e2e 30 项、degenerate 6/6、5 张截图；运行环境 Windows + Node 24 + 本机 Chrome。`reference/evidence/*.json` 是当前版本的机器输出。
 - **自评**：V1–V7 视觉/可访问性项由交付方对照设计稿与截图检查；没有人类设计专家或第三方验收签署。
 - **未验证**：Firefox/Safari、真实移动设备、不同 GPU/刷新率下的性能、长期（>5 s）激进的撕裂/剪切组合、真实面料参数标定；`npm run e2e` 需要 Node 22+ 的全局 WebSocket 与 Chrome/Edge，缺失时写 `skipped=true` 的未执行报告并以退出码 2 结束（不会记作通过）。
 - 所有数值是交付方自测，不是第三方认证；评审可在干净环境复跑。

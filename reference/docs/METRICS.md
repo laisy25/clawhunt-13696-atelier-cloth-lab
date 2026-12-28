@@ -29,11 +29,15 @@ round-trip.
 
 The side seam pairs `(0, r)` with `(cols, r)` for every row. It is switched by
 the **Seam** button, `S`, or `?seam=1`. Default rest length is `0.02 m` and
-compliance is `0.12 m/N` (`task/inputs/seam-params.json`). The pair list is kept
+compliance is `0.8 m/N` (`task/inputs/seam-params.json`). The pair list is kept
 separate from the regular constraint list so `constraints`, `active` and
 `stateHash` of the base cloth are unchanged when the seam is off. Seam
 constraints are not torn by the structural tearing threshold; the degenerate
-case isolates them with `tear=false`.
+case isolates them with `tear=false`. The top-row corner pair is pinned at both
+ends and therefore never closes: `seamGapMax` can remain `1.5 m` while the 28
+movable pairs close; `seamGapMean` is defined over all 29 pairs and includes
+that pinned pair. With the 0.8 m/N compliance the default Drape seam does not
+tear (`torn=0`).
 
 ## State snapshots
 
@@ -48,6 +52,6 @@ full precision; state URLs are in the fragment and can be tens of KB.
 - zero wind + zero gravity + no initial velocity → solver hash unchanged;
 - no sphere → `sphereGap = Infinity`; enabled colliders never go below zero;
 - `tear=false` → `torn=0` and active count unchanged; low threshold + tension → torn > 0;
-- `seam=false` → `seamActive=0` and base hash matches the no-seam cloth; `seam=true` closes the gap while regular constraint count stays the same;
+- `seam=false` → `seamActive=0` and base hash matches the no-seam cloth; `seam=true` closes the movable gap while regular constraint count stays the same; the pinned top pair stays at 1.5 m and is included in gapMean/gapMax (D4 documents this); default Drape seam does not tear;
 - data JSON and runtime config match; invalid `scene`/`seam`/URL values are rejected;
 - metric view and flat stats agree, and an exact snapshot restores the same values.

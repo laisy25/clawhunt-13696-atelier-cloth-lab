@@ -59,7 +59,7 @@ export class ClothSolver {
     }
     this.seamCount = this.seamPairs.length;
     this.seamRest = config.seamRest ?? 0.02;
-    this.seamCompliance = config.seamCompliance ?? 0.12;
+    this.seamCompliance = config.seamCompliance ?? 0.8;
     this.seamLambda = new Float64Array(this.seamCount);
 
     this._buildConstraints();

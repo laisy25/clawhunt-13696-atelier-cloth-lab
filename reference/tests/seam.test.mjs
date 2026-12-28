@@ -23,7 +23,7 @@ test('seam on pulls the side edges together and keeps base counts stable', () =>
   const gap0 = s.measureSeamGap().mean;
   assert.equal(gap0, 1.5);
   assert.equal(s.seamActiveCount(), s.seamCount);
-  assert.equal(s.seamCount, SEAM.pairs === 'left and right boundary columns at every row' ? 29 : s.seamCount);
+  assert.equal(s.seamCount, 29);
   s.advance(1);
   const gap1 = s.measureSeamGap();
   assert.ok(gap1.mean < gap0 * 0.25, `seam gap ${gap1.mean} should close`);
@@ -53,6 +53,22 @@ test('seam module metrics share the unified definitions', () => {
   assert.equal(metrics.collision.floorGap, s.minFloorDistance());
   assert.equal(metrics.data.mass, s.mass);
   assert.equal(metrics.data.arealMass, s.config.arealMass);
+});
+
+test('default Drape seam does not tear; the pinned top pair remains open', () => {
+  const cfg = buildConfig('drape', { seam: true, seed: 5 });
+  cfg.tear = true;
+  const s = new ClothSolver(cfg);
+  s.advance(1);
+  const stats = s.getStats();
+  const gap = s.measureSeamGap();
+  assert.equal(stats.torn, 0);
+  assert.equal(stats.active, 4758);
+  assert.equal(stats.constraints, 4758);
+  assert.equal(gap.pairs, 29);
+  assert.ok(gap.max >= 1.5 - 1e-9, 'pinned top pair must remain open');
+  assert.ok(gap.mean < 1.5 * 0.25, 'movable pairs should close');
+  assert.ok(Array.from(s.pos).every(Number.isFinite));
 });
 
 test('seam can be toggled live and turned off without changing regular topology', () => {

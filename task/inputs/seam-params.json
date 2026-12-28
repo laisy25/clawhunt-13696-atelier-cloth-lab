@@ -4,8 +4,9 @@
   "label": "Side seam",
   "pairs": "left and right boundary columns at every row",
   "restLength": 0.02,
-  "compliance": 0.12,
+  "compliance": 0.8,
   "defaultEnabled": false,
+  "note": "Left/right boundary columns are paired at every row. The top row's two endpoints may both be pinned, so that pair cannot close; seamGap includes all pairs and gapMax may remain 1.5 m. With compliance 0.8 the default Drape seam does not tear (torn=0).",
   "units": {
     "restLength": "m",
     "compliance": "m/N"

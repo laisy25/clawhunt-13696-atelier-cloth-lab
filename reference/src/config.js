@@ -105,7 +105,7 @@ export const SEAM = Object.freeze({
   id: 'side-seam',
   label: 'Side seam',
   restLength: 0.02, // m; a small seam allowance between left/right edge particles
-  compliance: 0.12, // m / N; a real but soft stitch
+  compliance: 0.8, // m / N; soft enough that default Drape seam does not tear
   pairs: 'left and right boundary columns at every row'
 });
 export const DEFAULT_SEED = 20260416;
