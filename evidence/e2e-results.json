@@ -1,0 +1,688 @@
+{
+  "schema": "atelier.e2e.v1",
+  "ok": true,
+  "skipped": false,
+  "chrome": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "viewport": {
+    "desktop": "1440x900",
+    "mobile": "390x844 @2x"
+  },
+  "screenshots": [
+    "docs/screenshots/desktop.png",
+    "docs/screenshots/strain.png",
+    "docs/screenshots/wire.png",
+    "docs/screenshots/banner.png",
+    "docs/screenshots/mobile.png"
+  ],
+  "checks": [
+    {
+      "id": "E1",
+      "name": "desktop layout 1440x900 with all controls visible",
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "scrollWidth": 1440,
+        "stage": {
+          "w": 1048,
+          "h": 900
+        },
+        "panel": {
+          "w": 392,
+          "left": 1048,
+          "right": 1440,
+          "top": 0,
+          "bottom": 900
+        },
+        "controlsInside": true,
+        "timeText": "2.50",
+        "hash": "5a64326b",
+        "errors": []
+      }
+    },
+    {
+      "id": "E2",
+      "name": "drape state at t=2.5 via URL",
+      "pass": true,
+      "detail": {
+        "time": 2.499999999999996,
+        "scene": "drape",
+        "material": "silk",
+        "vertices": 841,
+        "constraints": 4758,
+        "pins": 3,
+        "paused": true,
+        "maxStrain": 0.0807540202302012
+      }
+    },
+    {
+      "id": "E3",
+      "name": "strain view and legend",
+      "pass": true,
+      "detail": {
+        "view": "strain",
+        "legendHidden": false,
+        "meanStrain": 0.004172885659364321,
+        "maxStrain": 0.0807540202302012,
+        "errors": []
+      }
+    },
+    {
+      "id": "E4",
+      "name": "wire view loads",
+      "pass": true,
+      "detail": {
+        "view": "wire",
+        "legendHidden": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "E5",
+      "name": "banner preset uses denim 40x22 grid",
+      "pass": true,
+      "detail": {
+        "scene": "banner",
+        "material": "denim",
+        "vertices": 943,
+        "constraints": 5340,
+        "pins": 11,
+        "errors": []
+      }
+    },
+    {
+      "id": "E6",
+      "name": "mobile 390x844 has no horizontal overflow and keeps controls reachable",
+      "pass": true,
+      "detail": {
+        "innerWidth": 390,
+        "scrollWidth": 390,
+        "stage": {
+          "w": 390,
+          "h": 473
+        },
+        "panel": {
+          "w": 390,
+          "left": 0,
+          "right": 390,
+          "top": 473,
+          "bottom": 1352
+        },
+        "controlsInsideHorizontally": true,
+        "scrollHeight": 1352,
+        "errors": []
+      }
+    },
+    {
+      "id": "E7",
+      "name": "pause/play freezes and resumes time",
+      "pass": true,
+      "detail": {
+        "runningAdvanced": true,
+        "pausedAfter": true,
+        "frozenDelta": 0
+      }
+    },
+    {
+      "id": "E8",
+      "name": "live sliders update config and outputs",
+      "pass": true,
+      "detail": {
+        "wind": 10,
+        "gravity": 5,
+        "damping": 0.5,
+        "bend": 80,
+        "bendCompliance": 0.19527872034949598,
+        "errors": []
+      }
+    },
+    {
+      "id": "E9",
+      "name": "view/material radio groups update live",
+      "pass": true,
+      "detail": {
+        "strainPicked": true,
+        "material": "denim",
+        "vertices": 841
+      }
+    },
+    {
+      "id": "E10",
+      "name": "scene select and reset restore a clean state",
+      "pass": true,
+      "detail": {
+        "bannerLoaded": true,
+        "afterReset": {
+          "scene": "banner",
+          "time": 0,
+          "vertices": 943,
+          "material": "denim"
+        }
+      }
+    },
+    {
+      "id": "E11",
+      "name": "gust resumes playback and decays",
+      "pass": true,
+      "detail": {
+        "immediately": {
+          "paused": false,
+          "timer": 1.1333333333333342
+        },
+        "after1700ms": {
+          "paused": false,
+          "timer": 0
+        }
+      }
+    },
+    {
+      "id": "E12",
+      "name": "same URL twice reproduces the same hash",
+      "pass": true,
+      "detail": {
+        "firstHash": "31f5926b",
+        "secondHash": "31f5926b"
+      }
+    },
+    {
+      "id": "E13",
+      "name": "reduced-motion preference starts paused",
+      "pass": true,
+      "detail": {
+        "paused": true,
+        "time": 1.0000000000000013
+      }
+    },
+    {
+      "id": "E14",
+      "name": "grab holds the picked patch without moving clips",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": -0.00004633766262148431,
+          "y": -0.6321396578126082
+        },
+        "after": {
+          "grab": true,
+          "x": 0.05349733572799091,
+          "y": -0.6236422999084913,
+          "pinY": 0.9,
+          "paused": false,
+          "target": [
+            0.21245065143871825,
+            -0.6207059549359586,
+            0
+          ],
+          "list": 22,
+          "pointerId": 1
+        }
+      }
+    },
+    {
+      "id": "E15",
+      "name": "cut mode removes constraints with a real drag",
+      "pass": true,
+      "detail": {
+        "cutBefore": 0,
+        "cutAfter": 42
+      }
+    },
+    {
+      "id": "E16",
+      "name": "pin mode adds a clip on a free particle",
+      "pass": true,
+      "detail": {
+        "pinsBefore": 3,
+        "pinsAfter": 4,
+        "pinPoint": {
+          "x": 429.0529479980469,
+          "y": 490.56829833984375,
+          "wx": -0.03221629198353532,
+          "wy": -0.09502600317137966,
+          "wz": 0
+        }
+      }
+    },
+    {
+      "id": "E17",
+      "name": "no runtime errors and no remote requests during the run",
+      "pass": true,
+      "detail": {
+        "runtimeErrors": [],
+        "consoleErrors": [],
+        "externalRequests": []
+      }
+    },
+    {
+      "id": "E18",
+      "name": "Space on focused Reset activates reset, not global pause",
+      "pass": true,
+      "detail": {
+        "focusedReset": "reset",
+        "time": 0,
+        "paused": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "E19",
+      "name": "Space on focused Gust triggers Gust instead of global pause",
+      "pass": true,
+      "detail": {
+        "focusedGust": "gust",
+        "paused": false,
+        "timer": 0.9833333333333346,
+        "time": 1.9166666666666647,
+        "errors": []
+      }
+    },
+    {
+      "id": "E20",
+      "name": "keyboard Enter pins and cuts on the focused canvas",
+      "pass": true,
+      "detail": {
+        "focusedScene": "scene",
+        "pinsKeyboardBefore": 3,
+        "pinsKeyboardAfter": 4,
+        "cutKeyboardBefore": 0,
+        "cutKeyboardAfter": 26,
+        "errors": []
+      }
+    },
+    {
+      "id": "E21",
+      "name": "keyboard grab uses arrows and Enter releases",
+      "pass": true,
+      "detail": {
+        "start": {
+          "grab": true,
+          "keyboard": true,
+          "paused": false,
+          "tx": 0.3202668250658114
+        },
+        "moved": {
+          "tx": 0.3612788429448919,
+          "ty": 0.061629164941500454
+        },
+        "stillGrabbing": false,
+        "errors": []
+      }
+    },
+    {
+      "id": "E22",
+      "name": "URL state snapshot reproduces a material change exactly",
+      "pass": true,
+      "detail": {
+        "urlHasState": true,
+        "urlLength": 54956,
+        "exact": true,
+        "before": {
+          "hash": "5a64326b",
+          "time": 2.499999999999996,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4758,
+          "torn": 0,
+          "cut": 0,
+          "pins": 3,
+          "meanStrain": 0.004172885659364321,
+          "maxStrain": 0.0807540202302012,
+          "kineticEnergy": 0.002973562601653494,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.359906991710991,
+          "seamGapMax": 1.5,
+          "paused": true
+        },
+        "after": {
+          "hash": "5a64326b",
+          "time": 2.499999999999996,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4758,
+          "torn": 0,
+          "cut": 0,
+          "pins": 3,
+          "meanStrain": 0.004172885659364321,
+          "maxStrain": 0.0807540202302012,
+          "kineticEnergy": 0.002973562601653494,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.359906991710991,
+          "seamGapMax": 1.5,
+          "paused": true
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "E23",
+      "name": "URL state snapshot reproduces a wind slider change exactly",
+      "pass": true,
+      "detail": {
+        "urlHasState": true,
+        "urlLength": 54957,
+        "exact": true,
+        "before": {
+          "hash": "5a64326b",
+          "time": 2.499999999999996,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4758,
+          "torn": 0,
+          "cut": 0,
+          "pins": 3,
+          "meanStrain": 0.004172885659364321,
+          "maxStrain": 0.0807540202302012,
+          "kineticEnergy": 0.002973562601653494,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.359906991710991,
+          "seamGapMax": 1.5,
+          "paused": true
+        },
+        "after": {
+          "hash": "5a64326b",
+          "time": 2.499999999999996,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4758,
+          "torn": 0,
+          "cut": 0,
+          "pins": 3,
+          "meanStrain": 0.004172885659364321,
+          "maxStrain": 0.0807540202302012,
+          "kineticEnergy": 0.002973562601653494,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.359906991710991,
+          "seamGapMax": 1.5,
+          "paused": true
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "E24",
+      "name": "URL state snapshot preserves pin and cut state exactly",
+      "pass": true,
+      "detail": {
+        "urlHasState": true,
+        "urlLength": 54945,
+        "exact": true,
+        "before": {
+          "hash": "de8cb90f",
+          "time": 1.9999999999999978,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4732,
+          "torn": 0,
+          "cut": 26,
+          "pins": 4,
+          "meanStrain": 0.0032612139266399486,
+          "maxStrain": 0.08116904881978375,
+          "kineticEnergy": 0.0002457458632664497,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.4866714267450738,
+          "seamGapMax": 1.5,
+          "paused": true
+        },
+        "after": {
+          "hash": "de8cb90f",
+          "time": 1.9999999999999978,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4732,
+          "torn": 0,
+          "cut": 26,
+          "pins": 4,
+          "meanStrain": 0.0032612139266399486,
+          "maxStrain": 0.08116904881978375,
+          "kineticEnergy": 0.0002457458632664497,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.4866714267450738,
+          "seamGapMax": 1.5,
+          "paused": true
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "E25",
+      "name": "t=0 keyboard pin writes and reloads #state",
+      "pass": true,
+      "detail": {
+        "pinsBefore": 3,
+        "pinsAfter": 4,
+        "urlHasState": true,
+        "urlLength": 54941,
+        "before": {
+          "hash": "a2b3e66f",
+          "time": 0,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4758,
+          "torn": 0,
+          "cut": 0,
+          "pins": 4,
+          "meanStrain": 5.551115123125837e-17,
+          "maxStrain": 6.47630097698008e-16,
+          "kineticEnergy": 0,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.5,
+          "seamGapMax": 1.5,
+          "paused": true
+        },
+        "after": {
+          "hash": "a2b3e66f",
+          "time": 0,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4758,
+          "torn": 0,
+          "cut": 0,
+          "pins": 4,
+          "meanStrain": 5.551115123125837e-17,
+          "maxStrain": 6.47630097698008e-16,
+          "kineticEnergy": 0,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.5,
+          "seamGapMax": 1.5,
+          "paused": true
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "E26",
+      "name": "t=0 mouse pin writes and reloads #state",
+      "pass": true,
+      "detail": {
+        "pinsBefore": 3,
+        "pinsAfter": 4,
+        "urlHasState": true,
+        "urlLength": 54941,
+        "before": {
+          "hash": "a2b3e66f",
+          "time": 0,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4758,
+          "torn": 0,
+          "cut": 0,
+          "pins": 4,
+          "meanStrain": 5.551115123125837e-17,
+          "maxStrain": 6.47630097698008e-16,
+          "kineticEnergy": 0,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.5,
+          "seamGapMax": 1.5,
+          "paused": true
+        },
+        "after": {
+          "hash": "a2b3e66f",
+          "time": 0,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4758,
+          "torn": 0,
+          "cut": 0,
+          "pins": 4,
+          "meanStrain": 5.551115123125837e-17,
+          "maxStrain": 6.47630097698008e-16,
+          "kineticEnergy": 0,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.5,
+          "seamGapMax": 1.5,
+          "paused": true
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "E27",
+      "name": "t=0 keyboard cut writes and reloads #state",
+      "pass": true,
+      "detail": {
+        "cutBefore": 0,
+        "cutAfter": 30,
+        "urlHasState": true,
+        "urlLength": 54941,
+        "before": {
+          "hash": "a2b3e66f",
+          "time": 0,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4728,
+          "torn": 0,
+          "cut": 30,
+          "pins": 3,
+          "meanStrain": 5.110331788287058e-17,
+          "maxStrain": 6.47630097698008e-16,
+          "kineticEnergy": 0,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.5,
+          "seamGapMax": 1.5,
+          "paused": true
+        },
+        "after": {
+          "hash": "a2b3e66f",
+          "time": 0,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4728,
+          "torn": 0,
+          "cut": 30,
+          "pins": 3,
+          "meanStrain": 5.110331788287058e-17,
+          "maxStrain": 6.47630097698008e-16,
+          "kineticEnergy": 0,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.5,
+          "seamGapMax": 1.5,
+          "paused": true
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "E28",
+      "name": "t=12 boundary pin/cut writes and reloads #state",
+      "pass": true,
+      "detail": {
+        "pinsBefore": 3,
+        "pinsAfter": 4,
+        "urlHasState": true,
+        "urlLength": 54946,
+        "before": {
+          "hash": "1883d8fa",
+          "time": 12.000000000000176,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4744,
+          "torn": 0,
+          "cut": 14,
+          "pins": 4,
+          "meanStrain": 0.003990599891333814,
+          "maxStrain": 0.0738261207300886,
+          "kineticEnergy": 0.000440794672362369,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.2138605783590888,
+          "seamGapMax": 1.5,
+          "paused": true
+        },
+        "after": {
+          "hash": "1883d8fa",
+          "time": 12.000000000000176,
+          "vertices": 841,
+          "constraints": 4758,
+          "active": 4744,
+          "torn": 0,
+          "cut": 14,
+          "pins": 4,
+          "meanStrain": 0.003990599891333814,
+          "maxStrain": 0.0738261207300886,
+          "kineticEnergy": 0.000440794672362369,
+          "seamPairs": 29,
+          "seamActive": 0,
+          "seamGapMean": 1.2138605783590888,
+          "seamGapMax": 1.5,
+          "paused": true
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "E29",
+      "name": "Seam button closes the side seam and writes seam URL state",
+      "pass": true,
+      "detail": {
+        "before": {
+          "gap": 1.4860669941918945,
+          "active": 0
+        },
+        "on": {
+          "pressed": "true",
+          "active": 29,
+          "readout": "1.486 m",
+          "gap": 1.4860669941918945
+        },
+        "after": {
+          "gap": 0.32227514334335877,
+          "active": 29
+        },
+        "urlHasSeam": true,
+        "urlLength": 54955,
+        "errors": []
+      }
+    },
+    {
+      "id": "E30",
+      "name": "Seam state snapshot reloads with the same seam module metrics",
+      "pass": true,
+      "detail": {
+        "urlHasSeam": true,
+        "urlHasState": true,
+        "before": {
+          "hash": "730a4d06",
+          "gap": 0.32227514334335877,
+          "active": 29
+        },
+        "after": {
+          "hash": "730a4d06",
+          "gap": 0.32227514334335877,
+          "active": 29
+        },
+        "errors": []
+      }
+    }
+  ]
+}
